@@ -191,13 +191,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
           )}
 
           {/* ========================================================= */}
-          {/* 1. ESPACE : VENTES POS & CAISSE (VENDEUR & CAISSIER)      */}
+          {/* 1. ESPACE : VENTES POS & CAISSE (GÉRANT UNIFIÉ)           */}
           {/* ========================================================= */}
           {activeSpace === 'ventes-pos' && allowedSpaces.includes('ventes-pos') && (
             <div className="space-y-4">
               <div>
-                <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider px-3 mb-2">
-                  Ventes POS & Caisse ({activeCompany.tradeName})
+                <p className="text-[10px] font-extrabold uppercase text-emerald-700 tracking-wider px-3 mb-2">
+                  Ventes POS & Caisse — Gérant ({activeCompany.tradeName})
                 </p>
                 <nav className="space-y-1">
                   <NavLink
@@ -209,12 +209,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
                     <span>Caisse Tactile & Ventes POS</span>
                   </NavLink>
                   <NavLink
+                    to="/vendeur/depenses"
+                    className={navLinkClass}
+                    style={({ isActive }) => getActiveStyle(isActive)}
+                  >
+                    <MinusCircle className="w-4 h-4" />
+                    <span>Engager Dépense & Bon Sortie</span>
+                  </NavLink>
+                  <NavLink
                     to="/vendeur/dashboard"
                     className={navLinkClass}
                     style={({ isActive }) => getActiveStyle(isActive)}
                   >
                     <Target className="w-4 h-4" />
-                    <span>Tableau de Bord Ventes</span>
+                    <span>Tableau de Bord Ventes POS</span>
                   </NavLink>
                   <NavLink
                     to="/vendeur/catalogue"
@@ -231,14 +239,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
                   >
                     <ShoppingCart className="w-4 h-4" />
                     <span>Devis, Commandes & Reçus</span>
-                  </NavLink>
-                  <NavLink
-                    to="/vendeur/depenses"
-                    className={navLinkClass}
-                    style={({ isActive }) => getActiveStyle(isActive)}
-                  >
-                    <MinusCircle className="w-4 h-4" />
-                    <span>Dépenses & Sorties Caisse</span>
                   </NavLink>
                   <NavLink
                     to="/vendeur/prospects"
@@ -521,14 +521,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
             )}
 
           {/* ========================================================= */}
-          {/* 4. ESPACE : GESTION COMMERCIALE & TRÉSORERIE (GÉRANT)     */}
+          {/* 4. ESPACE : GESTION COMMERCIALE, CAISSE POS & TRÉSORERIE  */}
           {/* ========================================================= */}
           {activeSpace === 'gestion-commerciale' &&
             allowedSpaces.includes('gestion-commerciale') && (
               <div className="space-y-4">
                 <div>
-                  <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider px-3 mb-2">
-                    Gestion Commerciale & Trésorerie
+                  <p className="text-[10px] font-extrabold uppercase text-indigo-700 tracking-wider px-3 mb-2">
+                    1. Gestion Commerciale & Trésorerie
                   </p>
                   <nav className="space-y-1">
                     <NavLink
@@ -555,14 +555,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
                     >
                       <MinusCircle className="w-4 h-4" />
                       <span>Dépenses d’Exploitation</span>
-                    </NavLink>
-                    <NavLink
-                      to="/vendeur/commandes"
-                      className={navLinkClass}
-                      style={({ isActive }) => getActiveStyle(isActive)}
-                    >
-                      <ShoppingCart className="w-4 h-4" />
-                      <span>Devis & Commandes</span>
                     </NavLink>
                     <NavLink
                       to="/factures"
@@ -603,6 +595,63 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
                     >
                       <Package className="w-4 h-4" />
                       <span>Gestion des Stocks</span>
+                    </NavLink>
+                  </nav>
+                </div>
+
+                {/* Fusion Vendeur + Caissier directement dans l'espace Gérant */}
+                <div>
+                  <p className="text-[10px] font-extrabold uppercase text-emerald-700 tracking-wider px-3 mb-2">
+                    2. Ventes POS & Caisse (Fusion Gérant)
+                  </p>
+                  <nav className="space-y-1">
+                    <NavLink
+                      to="/pos/terminal"
+                      className={navLinkClass}
+                      style={({ isActive }) => getActiveStyle(isActive)}
+                    >
+                      <Receipt className="w-4 h-4" />
+                      <span>Caisse Tactile & Ventes POS</span>
+                    </NavLink>
+                    <NavLink
+                      to="/vendeur/depenses"
+                      className={navLinkClass}
+                      style={({ isActive }) => getActiveStyle(isActive)}
+                    >
+                      <MinusCircle className="w-4 h-4" />
+                      <span>Engager Dépense & Bon Sortie</span>
+                    </NavLink>
+                    <NavLink
+                      to="/vendeur/dashboard"
+                      className={navLinkClass}
+                      style={({ isActive }) => getActiveStyle(isActive)}
+                    >
+                      <Target className="w-4 h-4" />
+                      <span>Objectifs & Dashboard POS</span>
+                    </NavLink>
+                    <NavLink
+                      to="/vendeur/catalogue"
+                      className={navLinkClass}
+                      style={({ isActive }) => getActiveStyle(isActive)}
+                    >
+                      <Monitor className="w-4 h-4" />
+                      <span>Catalogue Équipements POS</span>
+                    </NavLink>
+                    <NavLink
+                      to="/vendeur/commandes"
+                      className={navLinkClass}
+                      style={({ isActive }) => getActiveStyle(isActive)}
+                    >
+                      <ShoppingCart className="w-4 h-4" />
+                      <span>Devis, Commandes & Reçus</span>
+                    </NavLink>
+                    <NavLink
+                      to="/vendeur/prospects"
+                      className={navLinkClass}
+                      style={({ isActive }) => getActiveStyle(isActive)}
+                    >
+                      <Users className="w-4 h-4" />
+                      <span>Clients & Prospects POS</span>
                     </NavLink>
                   </nav>
                 </div>

@@ -309,72 +309,62 @@ export const Login: React.FC = () => {
 
                 <div>
                   <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider mb-1.5">
-                    2. Profils Démo (1-clic • Séparation Stricte des Rôles) :
+                    2. Les 4 Comptes de la PME (Connexion Démo 1-clic) :
                   </p>
-                  <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+                  <div className="grid grid-cols-2 gap-2 text-[11px]">
                     <button
                       type="button"
-                      onClick={() => fillDemoAccount('vendeur@monxy.cd', 'Vendeur123!')}
-                      className="p-2 rounded-xl border border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50 text-left font-semibold text-emerald-900 transition-colors"
+                      onClick={() => fillDemoAccount('admin@monxy.cd', 'Admin123!')}
+                      className="p-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-left font-bold text-slate-900 transition-colors"
                     >
-                      🛒 Alain Tshisekedi
-                      <span className="block text-[9px] text-emerald-700 font-normal">
-                        Vendeur (Ventes POS & Caisse)
+                      🛡️ Administrateur PME
+                      <span className="block text-[10px] text-slate-600 font-semibold mt-0.5">
+                        Dieudonné Kasongo
                       </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => fillDemoAccount('caisse@monxy.cd', 'Caisse123!')}
-                      className="p-2 rounded-xl border border-amber-200 bg-amber-50/40 hover:bg-amber-50 text-left font-semibold text-amber-900 transition-colors"
-                    >
-                      💵 Grâce Kalonji
-                      <span className="block text-[9px] text-amber-700 font-normal">
-                        Caissière (Ventes POS & Caisse)
+                      <span className="block text-[9px] text-slate-500 font-normal">
+                        Accès complet, White Label & Accès Temp.
                       </span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => fillDemoAccount('compta@monxy.cd', 'Compta123!')}
-                      className="p-2 rounded-xl border border-blue-200 bg-blue-50/40 hover:bg-blue-50 text-left font-semibold text-blue-900 transition-colors"
+                      className="p-2.5 rounded-xl border border-blue-200 bg-blue-50/50 hover:bg-blue-50 text-left font-bold text-blue-950 transition-colors"
                     >
-                      📖 Mireille Kabongo
+                      📖 Comptable
+                      <span className="block text-[10px] text-blue-800 font-semibold mt-0.5">
+                        Mireille Kabongo
+                      </span>
                       <span className="block text-[9px] text-blue-700 font-normal">
-                        Comptable (Extension Financière)
+                        Comptabilité en FC, Trésorerie & Analytique
                       </span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => fillDemoAccount('controleur@monxy.cd', 'Controleur123!')}
-                      className="p-2 rounded-xl border border-purple-200 bg-purple-50/40 hover:bg-purple-50 text-left font-semibold text-purple-900 transition-colors"
+                      className="p-2.5 rounded-xl border border-purple-200 bg-purple-50/50 hover:bg-purple-50 text-left font-bold text-purple-950 transition-colors"
                     >
-                      ⚖️ Jean-Paul Mukendi
+                      ⚖️ Contrôleur Financier
+                      <span className="block text-[10px] text-purple-800 font-semibold mt-0.5">
+                        Jean-Paul Mukendi
+                      </span>
                       <span className="block text-[9px] text-purple-700 font-normal">
-                        Contrôleur (Contrôle Financier)
+                        Contrôle Financier, Audit & Budgets
                       </span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => fillDemoAccount('gerant@monxy.cd', 'Gerant123!')}
-                      className="p-2 rounded-xl border border-indigo-200 bg-indigo-50/40 hover:bg-indigo-50 text-left font-semibold text-indigo-900 transition-colors"
+                      className="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 text-left font-bold text-emerald-950 transition-colors"
                     >
-                      👔 Felly Ilunga
-                      <span className="block text-[9px] text-indigo-700 font-normal">
-                        Gérant (Commercial & Tiers)
+                      👔 Gérant (POS, Caisse & Gestion)
+                      <span className="block text-[10px] text-emerald-800 font-semibold mt-0.5">
+                        Felly Ilunga
                       </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => fillDemoAccount('admin@monxy.cd', 'Admin123!')}
-                      className="p-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-left font-semibold text-slate-800 transition-colors"
-                    >
-                      🛡️ Dieudonné Kasongo
-                      <span className="block text-[9px] text-slate-500 font-normal">
-                        Admin PME (Accès Complet)
+                      <span className="block text-[9px] text-emerald-700 font-normal">
+                        Ventes POS, Caisse, Dépenses & Tiers
                       </span>
                     </button>
                   </div>

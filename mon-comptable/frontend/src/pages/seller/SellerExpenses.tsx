@@ -134,8 +134,8 @@ export const getStoredSellerExpenses = (
       receiptHeader,
       receiptFooter: 'Bon de sortie de caisse transmis automatiquement à la Comptabilité.',
       establishmentName,
-      operatorName: 'Alain Tshisekedi',
-      operatorRole: 'SELLER',
+      operatorName: 'Felly Ilunga',
+      operatorRole: 'MANAGER',
       beneficiaryOrSupplier: 'Station TotalEnergies Gombe',
       stationOrPurpose: 'Groupe électrogène Point de vente',
       categoryCode: 'CARBURANT_ENERGIE',
@@ -159,8 +159,8 @@ export const getStoredSellerExpenses = (
       receiptHeader,
       receiptFooter: 'Bon de sortie de caisse transmis automatiquement à la Comptabilité.',
       establishmentName,
-      operatorName: 'Alain Tshisekedi',
-      operatorRole: 'SELLER',
+      operatorName: 'Felly Ilunga',
+      operatorRole: 'MANAGER',
       beneficiaryOrSupplier: 'Papeterie & Consommables Kinshasa',
       stationOrPurpose: 'Caisse Principale #1',
       categoryCode: 'FOURNITURES_CAISSE',
@@ -268,8 +268,8 @@ export const SellerExpenses: React.FC = () => {
       receiptFooter:
         'Bon de sortie de caisse & justificatif de dépense transmis à la Comptabilité.',
       establishmentName: activeEstablishment.name,
-      operatorName: user?.name || 'Alain Tshisekedi',
-      operatorRole: user?.role || 'SELLER',
+      operatorName: user?.name || 'Felly Ilunga',
+      operatorRole: user?.role || 'MANAGER',
       beneficiaryOrSupplier: beneficiary.trim(),
       stationOrPurpose: stationOrPurpose.trim() || activeEstablishment.name,
       expenseCategoryCode: selectedCategory.code,
@@ -294,8 +294,8 @@ export const SellerExpenses: React.FC = () => {
       receiptFooter:
         'Bon de sortie de caisse & justificatif de dépense transmis à la Comptabilité.',
       establishmentName: activeEstablishment.name,
-      operatorName: user?.name || 'Alain Tshisekedi',
-      operatorRole: user?.role || 'SELLER',
+      operatorName: user?.name || 'Felly Ilunga',
+      operatorRole: user?.role || 'MANAGER',
       beneficiaryOrSupplier: beneficiary.trim(),
       stationOrPurpose: stationOrPurpose.trim() || activeEstablishment.name,
       categoryCode: selectedCategory.code,
@@ -367,7 +367,7 @@ export const SellerExpenses: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-white/20 backdrop-blur-xs uppercase tracking-wider">
               <MinusCircle className="w-3.5 h-3.5" />
-              <span>Espace Vendeur & Caisse • Engagement de Dépenses</span>
+              <span>Espace Gérant (POS & Caisse) • Engagement de Dépenses</span>
             </span>
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400/25 text-amber-100 border border-amber-300/40">
               <Clock className="w-3.5 h-3.5" />
@@ -378,7 +378,7 @@ export const SellerExpenses: React.FC = () => {
             Engager une Dépense & Bon de Sortie de Caisse
           </h1>
           <p className="text-xs text-white/85 max-w-2xl">
-            En plus des ventes, le Vendeur (<strong>{user?.name}</strong>) peut engager des dépenses opérationnelles (carburant, transport, fournitures, réassortiment). Chaque dépense génère un <strong>Bon de Sortie imprimable</strong> transmis comme pièce justificative au <strong>Comptable</strong> en Franc Congolais (<strong>1 $ = {bccRate.toLocaleString('fr-FR')} FC</strong>).
+            En plus des ventes et de la caisse, le Gérant (<strong>{user?.name}</strong>) peut engager des dépenses opérationnelles (carburant, transport, fournitures, réassortiment). Chaque dépense génère un <strong>Bon de Sortie imprimable</strong> transmis comme pièce justificative au <strong>Comptable</strong> en Franc Congolais (<strong>1 $ = {bccRate.toLocaleString('fr-FR')} FC</strong>).
           </p>
         </div>
 

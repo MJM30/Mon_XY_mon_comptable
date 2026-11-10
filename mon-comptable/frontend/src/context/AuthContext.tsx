@@ -109,33 +109,95 @@ const DEMO_USERS: Record<string, { pass: string; user: User }> = {
     },
   },
 
-  // Vendeur POS & Caisse
-  'vendeur@monxy.cd': {
-    pass: 'Vendeur123!',
+  // Gérant (Fusion complète : Gestion commerciale, Ventes POS & Caisse, Dépenses et Tiers)
+  'gerant@monxy.cd': {
+    pass: 'Gerant123!',
     user: {
-      id: 5,
-      name: 'Alain Tshisekedi',
-      email: 'vendeur@monxy.cd',
-      role: 'SELLER',
-      isAccredited: false,
+      id: 2,
+      name: 'Felly Ilunga',
+      email: 'gerant@monxy.cd',
+      role: 'MANAGER',
+      isAccredited: true,
       companyId: 1,
-      title: 'Vendeur POS & Caisse — Kinshasa Gombe',
-      permissions: ['POS_SALE', 'POS_DISCOUNT_STANDARD', 'POS_PRINT_RECEIPT'],
+      title: 'Gérant — Gestion Commerciale, Ventes POS, Caisse & Tiers',
+      permissions: [
+        'COMMERCIAL_MANAGEMENT',
+        'TREASURY_MANAGEMENT',
+        'TIERS_MANAGEMENT',
+        'STOCK_MANAGEMENT',
+        'POS_SALE',
+        'POS_CASH_COLLECTION',
+        'POS_DISCOUNT_STANDARD',
+        'POS_PRINT_RECEIPT',
+      ],
+    },
+  },
+  'gerant.accredite@monxy.cd': {
+    pass: 'Gerant123!',
+    user: {
+      id: 2,
+      name: 'Felly Ilunga (Gérant)',
+      email: 'gerant.accredite@monxy.cd',
+      role: 'MANAGER',
+      isAccredited: true,
+      companyId: 1,
+      title: 'Gérant — Gestion Commerciale, Ventes POS, Caisse & Tiers',
+      permissions: [
+        'COMMERCIAL_MANAGEMENT',
+        'TREASURY_MANAGEMENT',
+        'TIERS_MANAGEMENT',
+        'STOCK_MANAGEMENT',
+        'POS_SALE',
+        'POS_CASH_COLLECTION',
+        'POS_DISCOUNT_STANDARD',
+        'POS_PRINT_RECEIPT',
+      ],
     },
   },
 
-  // Caissier (Même espace visible que Vendeur : Ventes POS & Caisse)
+  // Alias historiques Vendeur & Caissier fusionnés dans le compte Gérant (MANAGER)
+  'vendeur@monxy.cd': {
+    pass: 'Vendeur123!',
+    user: {
+      id: 2,
+      name: 'Felly Ilunga',
+      email: 'gerant@monxy.cd',
+      role: 'MANAGER',
+      isAccredited: true,
+      companyId: 1,
+      title: 'Gérant — Gestion Commerciale, Ventes POS, Caisse & Tiers',
+      permissions: [
+        'COMMERCIAL_MANAGEMENT',
+        'TREASURY_MANAGEMENT',
+        'TIERS_MANAGEMENT',
+        'STOCK_MANAGEMENT',
+        'POS_SALE',
+        'POS_CASH_COLLECTION',
+        'POS_DISCOUNT_STANDARD',
+        'POS_PRINT_RECEIPT',
+      ],
+    },
+  },
   'caisse@monxy.cd': {
     pass: 'Caisse123!',
     user: {
-      id: 4,
-      name: 'Grâce Kalonji',
-      email: 'caisse@monxy.cd',
-      role: 'CASHIER',
-      isAccredited: false,
+      id: 2,
+      name: 'Felly Ilunga',
+      email: 'gerant@monxy.cd',
+      role: 'MANAGER',
+      isAccredited: true,
       companyId: 1,
-      title: 'Caissière Principale — Ventes POS & Caisse',
-      permissions: ['POS_SALE', 'POS_CASH_COLLECTION', 'POS_PRINT_RECEIPT'],
+      title: 'Gérant — Gestion Commerciale, Ventes POS, Caisse & Tiers',
+      permissions: [
+        'COMMERCIAL_MANAGEMENT',
+        'TREASURY_MANAGEMENT',
+        'TIERS_MANAGEMENT',
+        'STOCK_MANAGEMENT',
+        'POS_SALE',
+        'POS_CASH_COLLECTION',
+        'POS_DISCOUNT_STANDARD',
+        'POS_PRINT_RECEIPT',
+      ],
     },
   },
 
@@ -183,59 +245,28 @@ const DEMO_USERS: Record<string, { pass: string; user: User }> = {
       permissions: ['AUDIT_READ_ONLY', 'REPORT_ANOMALY', 'BUDGET_CONTROL', 'VERIFY_PAYMENTS'],
     },
   },
-
-  // Gérant (Exclusivement Gestion commerciale & trésorerie + Tiers et Gestion)
-  'gerant@monxy.cd': {
-    pass: 'Gerant123!',
-    user: {
-      id: 2,
-      name: 'Felly Ilunga',
-      email: 'gerant@monxy.cd',
-      role: 'MANAGER',
-      isAccredited: true,
-      companyId: 1,
-      title: 'Gérant d’Exploitation & Trésorerie',
-      permissions: ['COMMERCIAL_MANAGEMENT', 'TREASURY_MANAGEMENT', 'TIERS_MANAGEMENT', 'STOCK_MANAGEMENT'],
-    },
-  },
-  'gerant.accredite@monxy.cd': {
-    pass: 'Gerant123!',
-    user: {
-      id: 2,
-      name: 'Felly Ilunga (Gérant)',
-      email: 'gerant.accredite@monxy.cd',
-      role: 'MANAGER',
-      isAccredited: true,
-      companyId: 1,
-      title: 'Gérant d’Exploitation & Trésorerie',
-      permissions: ['COMMERCIAL_MANAGEMENT', 'TREASURY_MANAGEMENT', 'TIERS_MANAGEMENT', 'STOCK_MANAGEMENT'],
-    },
-  },
 };
 
 /**
- * Calcule les espaces stricts autorisés selon la Règle de Référence du Cahier des Charges :
- * - VENDEUR (SELLER) : Exclusivement Ventes POS & Caisse ('ventes-pos')
- * - CAISSIER (CASHIER) : Exclusivement Ventes POS & Caisse ('ventes-pos')
- * - COMPTABLE (ACCOUNTANT) : Exclusivement Extension Financière ('extension-financiere')
- * - CONTRÔLEUR FINANCIER (CONTROLLER / FINANCE) : Exclusivement Contrôle Financier ('controle-financier')
- * - GÉRANT (MANAGER) : Exclusivement Gestion commerciale & trésorerie ('gestion-commerciale') + Tiers et Gestion ('tiers-gestion')
- * - ADMINISTRATEUR (ADMIN) : Tous les espaces de son entreprise + Administration PME ('administration-pme')
+ * Architecture à 4 Comptes par PME (Fusion Vendeur + Caissier + Gérant dans GÉRANT) :
+ * 1. ADMINISTRATEUR PME (ADMIN) : Tous les espaces de son entreprise + Administration PME ('administration-pme')
+ * 2. COMPTABLE (ACCOUNTANT) : Exclusivement Extension Financière ('extension-financiere')
+ * 3. CONTRÔLEUR FINANCIER (CONTROLLER / FINANCE) : Exclusivement Contrôle Financier ('controle-financier')
+ * 4. GÉRANT (MANAGER — inclut Vendeur & Caissier fusionnés) : Gestion commerciale & trésorerie ('gestion-commerciale') + Ventes POS & Caisse ('ventes-pos') + Tiers et Gestion ('tiers-gestion')
  * - SUPER ADMINISTRATEUR (SUPER_ADMIN) : Plateforme SaaS ('plateforme-saas') + Tous les espaces
  */
 export function getBaseAllowedSpacesForRole(role: UserRole): WorkspaceSpaceId[] {
   switch (role) {
+    case 'MANAGER':
     case 'SELLER':
     case 'CASHIER':
     case 'STAFF':
-      return ['ventes-pos'];
+      return ['gestion-commerciale', 'ventes-pos', 'tiers-gestion'];
     case 'ACCOUNTANT':
       return ['extension-financiere'];
     case 'CONTROLLER':
     case 'FINANCE':
       return ['controle-financier'];
-    case 'MANAGER':
-      return ['gestion-commerciale', 'tiers-gestion'];
     case 'ADMIN':
       return [
         'gestion-commerciale',
@@ -256,7 +287,7 @@ export function getBaseAllowedSpacesForRole(role: UserRole): WorkspaceSpaceId[] 
         'administration-pme',
       ];
     default:
-      return ['ventes-pos'];
+      return ['gestion-commerciale', 'ventes-pos', 'tiers-gestion'];
   }
 }
 
@@ -269,7 +300,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [user, setUser] = useState<User | null>(() => {
     const saved = localStorage.getItem('optima_user') || sessionStorage.getItem('optima_user');
-    return saved ? JSON.parse(saved) : null;
+    if (!saved) return null;
+    try {
+      const parsed: User = JSON.parse(saved);
+      if (parsed.role === 'SELLER' || parsed.role === 'CASHIER' || parsed.role === 'STAFF') {
+        return {
+          ...parsed,
+          id: 2,
+          name: 'Felly Ilunga',
+          email: 'gerant@monxy.cd',
+          role: 'MANAGER',
+          isAccredited: true,
+          title: 'Gérant — Gestion Commerciale, Ventes POS, Caisse & Tiers',
+        };
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
   });
 
   const [companies, setCompanies] = useState<TenantCompany[]>(() => {
@@ -481,7 +529,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } catch (err) {
           const savedUser = localStorage.getItem('optima_user') || sessionStorage.getItem('optima_user');
           if (savedUser) {
-            setUser(JSON.parse(savedUser));
+            const parsed = JSON.parse(savedUser);
+            if (parsed.role === 'SELLER' || parsed.role === 'CASHIER' || parsed.role === 'STAFF') {
+              parsed.role = 'MANAGER';
+              parsed.name = 'Felly Ilunga';
+              parsed.email = 'gerant@monxy.cd';
+              parsed.isAccredited = true;
+              parsed.title = 'Gérant — Gestion Commerciale, Ventes POS, Caisse & Tiers';
+            }
+            setUser(parsed);
           }
         }
       }
@@ -497,19 +553,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return '/admin/entreprises';
       case 'ADMIN':
         return '/';
+      case 'MANAGER':
       case 'SELLER':
       case 'CASHIER':
       case 'STAFF':
-        return '/pos/terminal';
+        return '/';
       case 'ACCOUNTANT':
         return '/comptabilite/dashboard';
       case 'CONTROLLER':
       case 'FINANCE':
         return '/finance/controle';
-      case 'MANAGER':
-        return '/';
       default:
-        return '/pos/terminal';
+        return '/';
     }
   };
 
@@ -588,7 +643,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const switchRole = (role: UserRole, isAccredited = true, targetCompanyId?: number) => {
+  const switchRole = (rawRole: UserRole, isAccredited = true, targetCompanyId?: number) => {
+    // Fusion Vendeur + Caissier + Gérant : tout basculement vers SELLER/CASHIER/STAFF active le compte Gérant (MANAGER)
+    const role: UserRole =
+      rawRole === 'SELLER' || rawRole === 'CASHIER' || rawRole === 'STAFF'
+        ? 'MANAGER'
+        : rawRole;
+
     let title = 'Collaborateur';
     let name = 'Dieudonné Kasongo';
     let id = 1;
@@ -617,20 +678,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         'ENTRY_VALIDATE',
         'PERIOD_CLOSE',
       ];
-    } else if (role === 'SELLER') {
-      name = 'Alain Tshisekedi';
-      email = 'vendeur@monxy.cd';
-      title = `Vendeur POS & Caisse — ${activeCompany.tradeName}`;
-      isAccredited = false;
-      id = 5;
-      permissions = ['POS_SALE', 'POS_DISCOUNT_STANDARD', 'POS_PRINT_RECEIPT'];
-    } else if (role === 'CASHIER') {
-      name = 'Grâce Kalonji';
-      email = 'caisse@monxy.cd';
-      title = `Caissière Principale — ${activeCompany.tradeName}`;
-      isAccredited = false;
-      id = 4;
-      permissions = ['POS_SALE', 'POS_CASH_COLLECTION', 'POS_PRINT_RECEIPT'];
     } else if (role === 'ACCOUNTANT') {
       name = 'Mireille Kabongo';
       email = 'compta@monxy.cd';
@@ -648,10 +695,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } else if (role === 'MANAGER') {
       name = 'Felly Ilunga';
       email = 'gerant@monxy.cd';
-      title = `Gérant d'Exploitation — ${activeCompany.tradeName}`;
+      title = `Gérant (Commercial, Ventes POS, Caisse & Tiers) — ${activeCompany.tradeName}`;
       isAccredited = true;
       id = 2;
-      permissions = ['COMMERCIAL_MANAGEMENT', 'TREASURY_MANAGEMENT', 'TIERS_MANAGEMENT', 'STOCK_MANAGEMENT'];
+      permissions = [
+        'COMMERCIAL_MANAGEMENT',
+        'TREASURY_MANAGEMENT',
+        'TIERS_MANAGEMENT',
+        'STOCK_MANAGEMENT',
+        'POS_SALE',
+        'POS_CASH_COLLECTION',
+        'POS_DISCOUNT_STANDARD',
+        'POS_PRINT_RECEIPT',
+      ];
     }
 
     if (targetCompanyId) {
@@ -723,7 +779,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       stats: {
         monthlyRevenue: 0,
         monthlyExpenses: 0,
-        activeUsersCount: 2,
+        activeUsersCount: 4,
         dailyTransactionsCount: 0,
         cashBalance: 0,
       },

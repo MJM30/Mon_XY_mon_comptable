@@ -131,8 +131,8 @@ export const SectorPosTerminal: React.FC = () => {
       receiptHeader: activeBranding.receiptHeaderName,
       receiptFooter: activeBranding.receiptFooterText || '',
       establishmentName: activeEstablishment.name,
-      operatorName: 'Grâce Kalonji',
-      operatorRole: 'CASHIER',
+      operatorName: 'Felly Ilunga',
+      operatorRole: 'MANAGER',
       clientName: 'M. Christian Mbuyi',
       tableOrStation: 'Caisse Principale #1',
       paymentMethod: 'Espèces Cash (USD)',
@@ -151,8 +151,8 @@ export const SectorPosTerminal: React.FC = () => {
       receiptHeader: activeBranding.receiptHeaderName,
       receiptFooter: activeBranding.receiptFooterText || '',
       establishmentName: activeEstablishment.name,
-      operatorName: 'Alain Tshisekedi',
-      operatorRole: 'SELLER',
+      operatorName: 'Felly Ilunga',
+      operatorRole: 'MANAGER',
       clientName: 'Mme Solange Kanku',
       tableOrStation: 'Caisse Principale #1',
       paymentMethod: 'M-Pesa Vodacom RDC',
@@ -306,8 +306,8 @@ export const SectorPosTerminal: React.FC = () => {
         activeBranding.receiptFooterText ||
         'Merci de votre visite ! Conservez ce ticket comme justificatif.',
       establishmentName: activeEstablishment.name,
-      operatorName: user?.name || 'Opérateur Caisse',
-      operatorRole: user?.role || 'CASHIER',
+      operatorName: user?.name || 'Felly Ilunga (Gérant)',
+      operatorRole: user?.role || 'MANAGER',
       clientName,
       tableOrStation,
       paymentMethodCode: paymentMethod,
@@ -338,8 +338,8 @@ export const SectorPosTerminal: React.FC = () => {
         activeBranding.receiptFooterText ||
         'Merci de votre visite ! Conservez ce ticket comme justificatif.',
       establishmentName: activeEstablishment.name,
-      operatorName: user?.name || 'Opérateur Caisse',
-      operatorRole: user?.role || 'CASHIER',
+      operatorName: user?.name || 'Felly Ilunga (Gérant)',
+      operatorRole: user?.role || 'MANAGER',
       clientName,
       tableOrStation,
       paymentMethod: methodLabels[paymentMethod],
@@ -1002,7 +1002,7 @@ export const SectorPosTerminal: React.FC = () => {
                 Historique des Encaissements Caisse — {activeCompany.tradeName}
               </h2>
               <p className="text-xs text-slate-500">
-                Différenciation stricte dans l’historique entre les opérations Vendeur (SELLER) et Caissier (CASHIER).
+                Traçabilité complète des opérations POS & Caisse enregistrées par le Gérant et transmises au Comptable.
               </p>
             </div>
           </div>

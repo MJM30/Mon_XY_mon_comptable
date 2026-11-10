@@ -51,12 +51,28 @@ export const STRICT_WORKSPACE_DEFINITIONS: {
   color: string;
 }[] = [
   {
+    id: 'gestion-commerciale',
+    label: 'Gestion commerciale & trésorerie',
+    shortLabel: 'Gestion Commerciale',
+    badge: 'Gérant / PME',
+    defaultRoute: '/',
+    color: 'text-indigo-700 bg-indigo-50 border-indigo-200',
+  },
+  {
     id: 'ventes-pos',
     label: 'Ventes POS & Caisse',
     shortLabel: 'Ventes POS & Caisse',
-    badge: 'Vendeur / Caissier',
+    badge: 'Gérant (POS & Caisse)',
     defaultRoute: '/pos/terminal',
     color: 'text-emerald-700 bg-emerald-50 border-emerald-200',
+  },
+  {
+    id: 'tiers-gestion',
+    label: 'Tiers et Gestion',
+    shortLabel: 'Tiers & Gestion',
+    badge: 'Gérant / Opérations',
+    defaultRoute: '/clients',
+    color: 'text-amber-800 bg-amber-50 border-amber-200',
   },
   {
     id: 'extension-financiere',
@@ -73,22 +89,6 @@ export const STRICT_WORKSPACE_DEFINITIONS: {
     badge: 'Contrôleur / Audit',
     defaultRoute: '/finance/controle',
     color: 'text-purple-700 bg-purple-50 border-purple-200',
-  },
-  {
-    id: 'gestion-commerciale',
-    label: 'Gestion commerciale & trésorerie',
-    shortLabel: 'Gestion Commerciale',
-    badge: 'Gérant / PME',
-    defaultRoute: '/',
-    color: 'text-indigo-700 bg-indigo-50 border-indigo-200',
-  },
-  {
-    id: 'tiers-gestion',
-    label: 'Tiers et Gestion',
-    shortLabel: 'Tiers & Gestion',
-    badge: 'Gérant / Opérations',
-    defaultRoute: '/clients',
-    color: 'text-amber-800 bg-amber-50 border-amber-200',
   },
   {
     id: 'administration-pme',
@@ -625,36 +625,23 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
                   </div>
                 </div>
 
-                {/* Simulateur Rapide des 7 Rôles du Cahier des Charges */}
+                {/* Simulateur Rapide des 4 Comptes par PME */}
                 <div className="space-y-0.5">
                   <p className="text-[10px] uppercase font-extrabold text-slate-400 px-2 py-1">
-                    Simuler un Rôle Métier (Test RBAC Strict)
+                    Les 4 Comptes de la PME (RBAC Strict)
                   </p>
 
                   <button
-                    onClick={() => handleRoleSimulation('SELLER', false)}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-emerald-50 flex items-center justify-between"
+                    onClick={() => handleRoleSimulation('ADMIN', true)}
+                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 flex items-center justify-between"
                   >
                     <div>
-                      <span className="font-bold text-slate-900">🛒 Vendeur (SELLER)</span>
+                      <span className="font-bold text-slate-900">1. 🛡️ Administrateur PME (ADMIN)</span>
                       <span className="block text-[10px] text-slate-500">
-                        Voit uniquement : Ventes POS & Caisse
+                        Accès complet entreprise + White Label & Accès Temp.
                       </span>
                     </div>
-                    {user?.role === 'SELLER' && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
-                  </button>
-
-                  <button
-                    onClick={() => handleRoleSimulation('CASHIER', false)}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-emerald-50 flex items-center justify-between"
-                  >
-                    <div>
-                      <span className="font-bold text-slate-900">💵 Caissier (CASHIER)</span>
-                      <span className="block text-[10px] text-slate-500">
-                        Voit uniquement : Ventes POS & Caisse
-                      </span>
-                    </div>
-                    {user?.role === 'CASHIER' && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
+                    {user?.role === 'ADMIN' && <CheckCircle2 className="w-4 h-4 text-blue-600" />}
                   </button>
 
                   <button
@@ -662,9 +649,9 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
                     className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-blue-50 flex items-center justify-between"
                   >
                     <div>
-                      <span className="font-bold text-slate-900">📘 Comptable (ACCOUNTANT)</span>
+                      <span className="font-bold text-slate-900">2. 📘 Comptable (ACCOUNTANT)</span>
                       <span className="block text-[10px] text-slate-500">
-                        Voit uniquement : Extension Financière
+                        Extension Financière (Comptabilité en FC, Trésorerie & Analytique)
                       </span>
                     </div>
                     {user?.role === 'ACCOUNTANT' && <CheckCircle2 className="w-4 h-4 text-blue-600" />}
@@ -675,9 +662,9 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
                     className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-purple-50 flex items-center justify-between"
                   >
                     <div>
-                      <span className="font-bold text-slate-900">⚖️ Contrôleur Financier</span>
+                      <span className="font-bold text-slate-900">3. ⚖️ Contrôleur Financier</span>
                       <span className="block text-[10px] text-slate-500">
-                        Voit uniquement : Contrôle Financier
+                        Contrôle Financier, Vérification Paiements, Audit & Budgets
                       </span>
                     </div>
                     {(user?.role === 'CONTROLLER' || user?.role === 'FINANCE') && (
@@ -687,42 +674,35 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
 
                   <button
                     onClick={() => handleRoleSimulation('MANAGER', true)}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-amber-50 flex items-center justify-between"
+                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-emerald-50 flex items-center justify-between"
                   >
                     <div>
-                      <span className="font-bold text-slate-900">👔 Gérant (MANAGER)</span>
+                      <span className="font-bold text-slate-900">4. 👔 Gérant (Ventes POS, Caisse & Gestion)</span>
                       <span className="block text-[10px] text-slate-500">
-                        Voit : Gestion commerciale & Tiers
+                        Fusion Gérant + Vendeur + Caissier (POS, Dépenses, Commercial & Tiers)
                       </span>
                     </div>
-                    {user?.role === 'MANAGER' && <CheckCircle2 className="w-4 h-4 text-amber-600" />}
+                    {(user?.role === 'MANAGER' ||
+                      user?.role === 'SELLER' ||
+                      user?.role === 'CASHIER') && (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    )}
                   </button>
 
-                  <button
-                    onClick={() => handleRoleSimulation('ADMIN', true)}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 flex items-center justify-between"
-                  >
-                    <div>
-                      <span className="font-bold text-slate-900">🛡️ Administrateur PME (ADMIN)</span>
-                      <span className="block text-[10px] text-slate-500">
-                        Accès complet entreprise + White Label & Accès Temp.
-                      </span>
-                    </div>
-                    {user?.role === 'ADMIN' && <CheckCircle2 className="w-4 h-4 text-blue-600" />}
-                  </button>
-
-                  <button
-                    onClick={() => handleRoleSimulation('SUPER_ADMIN', true)}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-rose-50 flex items-center justify-between"
-                  >
-                    <div>
-                      <span className="font-bold text-rose-900">🌐 Super Admin Plateforme SaaS</span>
-                      <span className="block text-[10px] text-rose-600">
-                        Gestion Multi-Entreprises & Onboarding 7 étapes
-                      </span>
-                    </div>
-                    {user?.role === 'SUPER_ADMIN' && <CheckCircle2 className="w-4 h-4 text-rose-600" />}
-                  </button>
+                  <div className="pt-1 mt-1 border-t border-slate-100">
+                    <button
+                      onClick={() => handleRoleSimulation('SUPER_ADMIN', true)}
+                      className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-rose-50 flex items-center justify-between"
+                    >
+                      <div>
+                        <span className="font-bold text-rose-900">🌐 Super Admin Plateforme SaaS</span>
+                        <span className="block text-[10px] text-rose-600">
+                          Gestion Multi-Entreprises & Onboarding 7 étapes
+                        </span>
+                      </div>
+                      {user?.role === 'SUPER_ADMIN' && <CheckCircle2 className="w-4 h-4 text-rose-600" />}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="border-t border-slate-100 pt-1.5">

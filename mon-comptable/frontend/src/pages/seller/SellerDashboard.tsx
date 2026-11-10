@@ -69,15 +69,15 @@ export const SellerDashboard: React.FC = () => {
         <div className="relative z-10">
           <div className="flex items-center gap-2 mb-2">
             <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">
-              Portail Vendeur Actif
+              Espace Gérant — Ventes POS & Caisse
             </span>
             <span className="text-xs text-slate-300">• TaixunPOS & Caisses</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black">
-            Bonjour, {user?.name || 'Alain Tshisekedi'} !
+            Bonjour, {user?.name || 'Felly Ilunga'} !
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl">
-            Suivez vos objectifs de vente de terminaux de caisse, vos prospects qualifiés et déclarez vos encaissements clients.
+            Pilotez vos objectifs de vente POS, votre caisse, vos prospects qualifiés, vos encaissements clients et vos dépenses d'exploitation.
           </p>
         </div>
 

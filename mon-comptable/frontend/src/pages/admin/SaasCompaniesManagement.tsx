@@ -689,7 +689,7 @@ export const SaasCompaniesManagement: React.FC = () => {
                       <strong>Comptabilité :</strong> {framework} en {currency} ($) avec journaux VT, AC, BQ, CA, OD pré-initialisés.
                     </li>
                     <li>
-                      <strong>Séparation RBAC activée :</strong> Vendeur & Caissier (Ventes POS & Caisse), Comptable (Extension Financière), Contrôleur Financier (Contrôle Financier), Gérant (Gestion commerciale & Tiers).
+                      <strong>4 Comptes par PME (RBAC Strict) :</strong> 1. Administrateur PME, 2. Comptable (Extension Financière en FC), 3. Contrôleur Financier (Audit & Budgets), 4. Gérant (Fusion Gérant + Vendeur + Caissier : Gestion commerciale, Ventes POS & Caisse, Dépenses & Tiers).
                     </li>
                   </ul>
                 </div>
