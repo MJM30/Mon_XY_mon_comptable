@@ -57,6 +57,7 @@ import { FinancialControllerWorkspace } from './pages/finance/FinancialControlle
 import { WhiteLabelSettings } from './pages/admin/WhiteLabelSettings';
 import { UsersAndTemporaryAccess } from './pages/admin/UsersAndTemporaryAccess';
 import { SaasCompaniesManagement } from './pages/admin/SaasCompaniesManagement';
+import { AiAssistant } from './pages/AiAssistant';
 
 export const App: React.FC = () => {
   return (
@@ -88,6 +89,7 @@ export const App: React.FC = () => {
             <Route path="fournisseurs" element={<Suppliers />} />
             <Route path="stocks" element={<Stock />} />
             <Route path="rapports" element={<DashboardComptable />} />
+            <Route path="assistant-ia" element={<AiAssistant />} />
 
             {/* Portail Vendeur POS & Caisses Enregistreuses + Terminal POS Multi-Métiers */}
             <Route path="pos/terminal" element={<SectorPosTerminal />} />

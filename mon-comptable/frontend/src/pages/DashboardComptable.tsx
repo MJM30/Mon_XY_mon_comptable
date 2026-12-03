@@ -1,502 +1,600 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
-  TrendingUp,
-  PieChart,
+  Eye,
+  EyeOff,
+  Copy,
+  Check,
+  ShieldCheck,
+  ArrowRight,
+  ChevronRight,
+  Receipt,
+  MinusCircle,
+  BookOpen,
   Wallet,
-  AlertTriangle,
-  Download,
-  Plus,
-  ArrowUpRight,
-  ArrowDownRight,
+  Bell,
   Clock,
-  Sparkles,
-  CheckCircle2,
+  Coins,
+  TrendingUp,
+  Palette,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import {
-  ResponsiveContainer,
-  ComposedChart,
-  Bar,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-} from 'recharts';
+  getStoredBccExchangeRate,
+  subscribeToBccRateUpdates,
+} from '../data/accountingMockData';
 
-const CHART_DATA = [
-  { month: 'Oct 24', ca: 88000, tresorerie: 45000 },
-  { month: 'Nov 24', ca: 96000, tresorerie: 54000 },
-  { month: 'Déc 24', ca: 112000, tresorerie: 72000 },
-  { month: 'Jan 25', ca: 92000, tresorerie: 62000 },
-  { month: 'Fév 25', ca: 124000, tresorerie: 84000 },
-  { month: 'Mar 25', ca: 148920, tresorerie: 94310 },
-];
+interface ActivityRow {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: 'POS' | 'DEPENSE' | 'FACTURE';
+  amountUsd: number;
+  changeLabel: string;
+  isPositive: boolean;
+  sparkline: number[];
+  route: string;
+}
 
-const TRANSACTIONS = [
+const ACTIVITY_ROWS: ActivityRow[] = [
   {
-    ref: 'FAC-2025-089',
-    date: '14 Mars 2025',
-    tiers: 'ETS Congo Tech Distribution Gombe',
-    badge: 'Client',
-    category: 'Vente Prestation',
-    mode: 'Virement',
-    amount: '+4 800,00 $',
+    id: 'POS-2026-8841',
+    title: 'Vente Terminal POS',
+    subtitle: 'ETS Congo Tech • M-Pesa',
+    category: 'POS',
+    amountUsd: 4800,
+    changeLabel: '+2.7%',
     isPositive: true,
-    status: 'Validée',
+    sparkline: [12, 18, 15, 22, 19, 28, 25],
+    route: '/pos/terminal',
   },
   {
-    ref: 'DEP-2025-112',
-    date: '13 Mars 2025',
-    tiers: 'Fournisseur Congo Tech Matériel',
-    badge: 'Fournisseur',
-    category: 'Équipements',
-    mode: 'Carte Bancaire',
-    amount: '-1 450,00 $',
-    isPositive: false,
-    status: 'Validée',
-  },
-  {
-    ref: 'FAC-2025-088',
-    date: '12 Mars 2025',
-    tiers: 'Chantal Mwamba',
-    badge: 'Particulier',
-    category: 'Forfait Mensuel',
-    mode: 'Prélèvement SEPA',
-    amount: '+650,00 $',
+    id: 'FAC-2026-089',
+    title: 'Facture Client Payée',
+    subtitle: 'Hôtel Pullman • Virement',
+    category: 'FACTURE',
+    amountUsd: 9500,
+    changeLabel: '+4.1%',
     isPositive: true,
-    status: 'Validée',
+    sparkline: [10, 14, 13, 19, 24, 22, 30],
+    route: '/factures',
   },
   {
-    ref: 'DEP-2025-111',
-    date: '11 Mars 2025',
-    tiers: 'Cloud Hosting SAS',
-    badge: 'Fournisseur',
-    category: 'Logiciels SaaS',
-    mode: 'Carte Bancaire',
-    amount: '-240,00 $',
+    id: 'DEP-POS-4012',
+    title: 'Bon de Sortie Caisse',
+    subtitle: 'Carburant Groupe • Cash',
+    category: 'DEPENSE',
+    amountUsd: 450,
+    changeLabel: '-1.2%',
     isPositive: false,
-    status: 'Validée',
+    sparkline: [22, 20, 21, 18, 17, 15, 14],
+    route: '/vendeur/depenses',
+  },
+  {
+    id: 'POS-2026-8842',
+    title: 'Encaissement Comptoir',
+    subtitle: 'Mme Solange Kanku • Orange',
+    category: 'POS',
+    amountUsd: 1250,
+    changeLabel: '+0.8%',
+    isPositive: true,
+    sparkline: [15, 16, 14, 18, 19, 21, 22],
+    route: '/pos/terminal',
   },
 ];
 
-export const DashboardComptable: React.FC = () => {
-  const [filterTx, setFilterTx] = useState<'all' | 'recettes' | 'depenses'>('all');
-  const [iaValidated, setIaValidated] = useState(false);
+// Mini courbe SVG monochrome fidèle au modèle
+const MiniSparkline: React.FC<{ points: number[] }> = ({ points }) => {
+  const max = Math.max(...points);
+  const min = Math.min(...points);
+  const range = max - min || 1;
+  const width = 72;
+  const height = 22;
+
+  const pathD = points
+    .map((pt, idx) => {
+      const x = (idx / (points.length - 1)) * width;
+      const y = height - ((pt - min) / range) * (height - 4) - 2;
+      return `${idx === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+    })
+    .join(' ');
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">Dashboard Comptable</h1>
-            <span className="bg-blue-50 text-blue-700 text-[11px] font-bold px-2 py-0.5 rounded-full border border-blue-100 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" />
-              Temps Réel
-            </span>
-          </div>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Vue d'ensemble financière en temps réel • Exercice fiscal 2025
-          </p>
-        </div>
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="overflow-visible">
+      <path
+        d={pathD}
+        fill="none"
+        stroke="#64748b"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+};
 
-        <div className="flex items-center gap-2.5">
-          <select className="bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-lg px-3 py-2 shadow-2xs focus:outline-none focus:ring-2 focus:ring-blue-500/20">
-            <option>Ce mois-ci (Mars 2025)</option>
-            <option>Premier Trimestre 2025</option>
-            <option>Exercice 2024</option>
-          </select>
+export const DashboardComptable: React.FC = () => {
+  const { user, activeCompany, activeEstablishment, activeBranding } = useAuth();
+  const navigate = useNavigate();
 
-          <button className="flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg shadow-2xs transition-colors">
-            <Download className="w-3.5 h-3.5" />
-            <span>Exporter FEC / Excel</span>
-          </button>
+  const [hideAmounts, setHideAmounts] = useState(false);
+  const [copiedUid, setCopiedUid] = useState(false);
+  const [activeTab, setActiveTab] = useState<'ALL' | 'POS' | 'DEPENSE'>('ALL');
+  const [bccRate, setBccRate] = useState<number>(getStoredBccExchangeRate);
 
-          <button className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm transition-colors">
-            <Plus className="w-3.5 h-3.5" />
-            <span>Nouvelle opération</span>
-          </button>
-        </div>
-      </div>
+  useEffect(() => {
+    const unsubscribe = subscribeToBccRateUpdates((meta) => {
+      setBccRate(meta.rate);
+    });
+    return unsubscribe;
+  }, []);
 
-      {/* 4 KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Chiffre d'affaires HT */}
-        <div className="bg-white p-5 rounded-xl border border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow">
-          <div className="flex items-center justify-between text-xs text-slate-500 font-semibold mb-2">
-            <span>Chiffre d'affaires HT</span>
-            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-              <TrendingUp className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-extrabold text-slate-900 tracking-tight">148 920 $</div>
-          <div className="flex items-center gap-1.5 mt-2.5">
-            <span className="text-emerald-700 bg-emerald-50 text-[11px] font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5">
-              <ArrowUpRight className="w-3 h-3" /> +14.2%
-            </span>
-            <span className="text-[11px] text-slate-400 font-medium">vs M-1 (130 400 $)</span>
-          </div>
-        </div>
+  const monthlyRevenue = activeCompany.stats.monthlyRevenue || 39740;
+  const monthlyExpenses = activeCompany.stats.monthlyExpenses || 14600;
+  const cashBalance = activeCompany.stats.cashBalance || 25140;
+  const marginPct =
+    monthlyRevenue > 0
+      ? Math.max(0, Math.min(100, Math.round(((monthlyRevenue - monthlyExpenses) / monthlyRevenue) * 100)))
+      : 0;
 
-        {/* Card 2: Résultat Net Estimé */}
-        <div className="bg-white p-5 rounded-xl border border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow">
-          <div className="flex items-center justify-between text-xs text-slate-500 font-semibold mb-2">
-            <span>Résultat Net Estimé</span>
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <PieChart className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold text-slate-900 tracking-tight">66 470 $</span>
-            <span className="bg-emerald-50 text-emerald-700 text-[10px] font-extrabold px-1.5 py-0.5 rounded border border-emerald-100">
-              Marge 44.6%
-            </span>
-          </div>
-          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 mt-3 pt-2 border-t border-slate-100">
-            <span>RECETTES: <strong className="text-slate-900">148 920 $</strong></span>
-            <span>DÉPENSES: <strong className="text-rose-600">82 450 $</strong></span>
-          </div>
-        </div>
+  const formatMoney = (usd: number) => {
+    if (hideAmounts) return '••••••';
+    return `$${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  };
 
-        {/* Card 3: Trésorerie disponible */}
-        <div className="bg-white p-5 rounded-xl border border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow">
-          <div className="flex items-center justify-between text-xs text-slate-500 font-semibold mb-2">
-            <span>Trésorerie disponible</span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <Wallet className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-extrabold text-slate-900 tracking-tight">94 310 $</div>
-          <p className="text-[11px] text-slate-400 mt-1">Solde global consolidé à J+0</p>
-          <div className="space-y-1 mt-2 text-[11px] text-slate-600 font-medium">
-            <div className="flex justify-between">
-              <span>🏦 Banque Principale</span>
-              <span className="font-bold text-slate-800">81 200 $</span>
-            </div>
-            <div className="flex justify-between">
-              <span>🪙 Caisse physique</span>
-              <span className="font-bold text-slate-800">13 110 $</span>
-            </div>
-          </div>
-        </div>
+  const formatFc = (usd: number) => {
+    if (hideAmounts) return '•••••••• FC';
+    return `${Math.round(usd * bccRate).toLocaleString('fr-FR')} FC`;
+  };
 
-        {/* Card 4: Créances & Engagements */}
-        <div className="bg-white p-5 rounded-xl border border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow">
-          <div className="flex items-center justify-between text-xs text-slate-500 font-semibold mb-2">
-            <span>Créances & Engagements</span>
-            <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-              <AlertTriangle className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="space-y-1.5 text-xs">
-            <div className="flex justify-between">
-              <span className="text-slate-500">Créances clients</span>
-              <div className="text-right">
-                <span className="font-bold text-slate-900">24 800 $</span>
-                <span className="block text-[10px] text-rose-600 font-semibold">4 200 $ en retard</span>
+  const handleCopyCode = () => {
+    navigator.clipboard?.writeText(activeCompany.code);
+    setCopiedUid(true);
+    setTimeout(() => setCopiedUid(false), 1800);
+  };
+
+  const filteredRows = useMemo(() => {
+    if (activeTab === 'ALL') return ACTIVITY_ROWS;
+    return ACTIVITY_ROWS.filter((r) => r.category === activeTab);
+  }, [activeTab]);
+
+  const roleDisplayName = useMemo(() => {
+    switch (user?.role) {
+      case 'ADMIN':
+        return 'Administrateur PME';
+      case 'ACCOUNTANT':
+        return 'Comptable';
+      case 'CONTROLLER':
+      case 'FINANCE':
+        return 'Contrôleur Financier';
+      case 'MANAGER':
+      case 'SELLER':
+      case 'CASHIER':
+        return 'Gérant (POS & Caisse)';
+      case 'SUPER_ADMIN':
+        return 'Super Admin SaaS';
+      default:
+        return 'Collaborateur';
+    }
+  }, [user?.role]);
+
+  return (
+    <div className="space-y-4 text-slate-800">
+      {/* ================================================================= */}
+      {/* 1. CARTE PROFIL & IDENTITÉ COMPTE (HAUT DU MODÈLE)                */}
+      {/* ================================================================= */}
+      <div className="bg-[#F4F5F7] rounded-2xl border border-slate-200/80 p-5 space-y-5">
+        {/* Ligne Logo Entreprise + Nom + Boutons */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5">
+            {activeBranding.logoUrl ? (
+              <img
+                src={activeBranding.logoUrl}
+                alt={activeBranding.workspaceName}
+                className="w-12 h-12 rounded-full object-cover border-2 shadow-2xs shrink-0"
+                style={{ borderColor: activeBranding.primaryColor }}
+              />
+            ) : (
+              <div
+                className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-xs"
+                style={{
+                  background: `linear-gradient(135deg, ${activeBranding.primaryColor}, ${activeBranding.secondaryColor})`,
+                }}
+              >
+                {activeBranding.logoText || 'XY'}
               </div>
-            </div>
-            <div className="flex justify-between text-slate-500">
-              <span>Dettes fournisseurs</span>
-              <span className="font-bold text-slate-800">11 650 $</span>
-            </div>
-            <div className="flex justify-between text-slate-500 pt-1 border-t border-slate-100">
-              <span>Valeur stock actif</span>
-              <span className="font-bold text-blue-600">38 400 $</span>
-            </div>
-            <div className="flex justify-between font-bold text-slate-700 pt-1">
-              <span>BFR estimé :</span>
-              <span>51 550 $</span>
+            )}
+            <div>
+              <p className="text-xs text-slate-500 font-medium">
+                Bonjour, {user?.name || 'Dieudonné Kasongo'}
+              </p>
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                {activeBranding.workspaceName}
+              </h1>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Graphique CA & Trésorerie */}
-        <div className="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200/80 shadow-2xs">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">
-                Évolution du Chiffre d'Affaires & Flux de Trésorerie
-              </h2>
-              <p className="text-[11px] text-slate-400">
-                Comparatif mensuel des encaissements facturés vs position de trésorerie nette
+          <div className="flex items-center gap-2">
+            {(user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN') && (
+              <button
+                type="button"
+                onClick={() => navigate('/admin/white-label')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-white text-xs font-semibold transition shadow-2xs hover:opacity-95"
+                style={{ backgroundColor: activeBranding.primaryColor }}
+                title="Personnaliser le logo et la couleur de votre entreprise"
+              >
+                <Palette className="w-3.5 h-3.5" />
+                <span>Logo & Couleur</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setHideAmounts((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-xs font-medium text-slate-600 transition shadow-2xs"
+            >
+              {hideAmounts ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+              <span>{hideAmounts ? 'Afficher montants' : 'Masquer montants'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* 5 Cases d'informations alignées */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {/* Case 1 : UID Entreprise */}
+          <div className="bg-[#F8F9FB] rounded-xl border border-slate-200/80 px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[10px] text-slate-400 font-medium">Code PME</p>
+              <p className="text-xs font-semibold text-slate-800 truncate mt-0.5">
+                {activeCompany.code}
               </p>
             </div>
-            <div className="flex items-center gap-4 text-xs font-semibold">
-              <div className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded bg-blue-600" />
-                <span className="text-slate-600">C.A. Mensuel</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-3 h-1 bg-indigo-600 rounded" />
-                <span className="text-slate-600">Trésorerie</span>
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={handleCopyCode}
+              className="text-slate-400 hover:text-slate-700 p-1 shrink-0"
+              title="Copier le code PME"
+            >
+              {copiedUid ? <Check className="w-3.5 h-3.5 text-slate-800" /> : <Copy className="w-3.5 h-3.5" />}
+            </button>
           </div>
 
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={CHART_DATA} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748B' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={(val) => `${val / 1000}k$`} />
-                <Tooltip
-                  formatter={(value: any) => [`${Number(value).toLocaleString()} $`, '']}
-                  contentStyle={{ backgroundColor: '#0F172A', color: '#FFF', borderRadius: '8px', fontSize: '12px' }}
-                />
-                <Bar dataKey="ca" fill="#2563EB" radius={[4, 4, 0, 0]} barSize={34} />
-                <Line type="monotone" dataKey="tresorerie" stroke="#6366F1" strokeWidth={3} dot={{ r: 4 }} />
-              </ComposedChart>
-            </ResponsiveContainer>
+          {/* Case 2 : Vérification fiscale */}
+          <div className="bg-[#F8F9FB] rounded-xl border border-slate-200/80 px-3.5 py-2.5">
+            <p className="text-[10px] text-slate-400 font-medium">Conformité</p>
+            <p className="text-xs font-semibold text-slate-800 flex items-center gap-1.5 mt-0.5 truncate">
+              <ShieldCheck className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+              <span className="truncate">SYSCOHADA RDC</span>
+            </p>
           </div>
 
-          <div className="flex items-center justify-between pt-4 mt-2 border-t border-slate-100 text-xs">
-            <span className="text-slate-500">Objectif T1 prévisionnel atteint à <strong>108%</strong></span>
-            <a href="#journal" className="font-bold text-blue-600 hover:text-blue-700">Voir le grand livre analytique →</a>
-          </div>
-        </div>
-
-        {/* Répartition des Dépenses */}
-        <div className="bg-white p-6 rounded-xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <h2 className="text-sm font-bold text-slate-900">Répartition des dépenses</h2>
-              <span className="text-xs font-bold text-slate-700">82 450 $ Total</span>
-            </div>
-            <p className="text-[11px] text-slate-400 mb-4">Ventilation analytique par grand compte (Mars 2025)</p>
-
-            <div className="space-y-3.5">
-              <div>
-                <div className="flex justify-between text-xs font-semibold mb-1">
-                  <span className="text-slate-700">Salaires & Charges</span>
-                  <span className="text-slate-900">34 629 $ (42%)</span>
-                </div>
-                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div className="bg-blue-600 h-full rounded-full" style={{ width: '42%' }} />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-semibold mb-1">
-                  <span className="text-slate-700">Fournisseurs & Achats</span>
-                  <span className="text-slate-900">23 086 $ (28%)</span>
-                </div>
-                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div className="bg-blue-500 h-full rounded-full" style={{ width: '28%' }} />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-semibold mb-1">
-                  <span className="text-slate-700">Loyer & Locaux</span>
-                  <span className="text-slate-900">12 367 $ (15%)</span>
-                </div>
-                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div className="bg-indigo-500 h-full rounded-full" style={{ width: '15%' }} />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-semibold mb-1">
-                  <span className="text-slate-700">Services & Logiciels</span>
-                  <span className="text-slate-900">8 245 $ (10%)</span>
-                </div>
-                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div className="bg-indigo-400 h-full rounded-full" style={{ width: '10%' }} />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-semibold mb-1">
-                  <span className="text-slate-700">Frais Divers & Banque</span>
-                  <span className="text-slate-900">4 123 $ (5%)</span>
-                </div>
-                <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div className="bg-slate-400 h-full rounded-full" style={{ width: '5%' }} />
-                </div>
-              </div>
-            </div>
+          {/* Case 3 : Rôle actif */}
+          <div className="bg-[#F8F9FB] rounded-xl border border-slate-200/80 px-3.5 py-2.5">
+            <p className="text-[10px] text-slate-400 font-medium">Compte PME</p>
+            <p className="text-xs font-semibold text-slate-800 mt-0.5 truncate">{roleDisplayName}</p>
           </div>
 
-          <div className="mt-4 p-3 bg-blue-50/60 border border-blue-100 rounded-lg text-xs text-blue-900 flex items-start gap-2">
-            <Sparkles className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-            <p className="text-[11px] leading-relaxed">
-              <strong>Optimisation fiscale détectée :</strong> Charges externes conformes au budget prévisionnel.
+          {/* Case 4 : Taux BCC Live */}
+          <div className="bg-[#F8F9FB] rounded-xl border border-slate-200/80 px-3.5 py-2.5">
+            <p className="text-[10px] text-slate-400 font-medium">Taux BCC Live</p>
+            <p className="text-xs font-semibold text-slate-800 mt-0.5 truncate">
+              1 $ = {bccRate.toLocaleString('fr-FR')} FC
+            </p>
+          </div>
+
+          {/* Case 5 : Établissement actif */}
+          <div className="bg-[#F8F9FB] rounded-xl border border-slate-200/80 px-3.5 py-2.5 col-span-2 sm:col-span-1">
+            <p className="text-[10px] text-slate-400 font-medium">Point de vente</p>
+            <p className="text-xs font-semibold text-slate-800 mt-0.5 truncate">
+              {activeEstablishment.name}
             </p>
           </div>
         </div>
       </div>
 
-      {/* Bottom Section: Transactions + Alertes + Assistant IA */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6" id="journal">
-        {/* Dernières transactions comptables */}
-        <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200/80 shadow-2xs overflow-hidden">
-          <div className="p-5 border-b border-slate-100 flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">Dernières transactions comptables</h2>
-              <p className="text-[11px] text-slate-400">Journal général synchronisé avec les flux bancaires</p>
+      {/* ================================================================= */}
+      {/* 2. CORPS PRINCIPAL BENTO (GAUCHE 8 COLS + DROITE 4 COLS)          */}
+      {/* ================================================================= */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        {/* ==================== COLONNE GAUCHE (8 COLS) ==================== */}
+        <div className="lg:col-span-8 space-y-4">
+          {/* Ligne supérieure : 2 Cartes côte à côte */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Carte A : Trésorerie Totale ("Total asset") */}
+            <div className="bg-[#F4F5F7] rounded-2xl border border-slate-200/80 p-4 space-y-3.5">
+              {/* 3 boutons pilules en haut */}
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => navigate('/pos/terminal')}
+                  className="px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-100 border border-slate-200/90 text-xs font-semibold text-slate-800 transition"
+                >
+                  Vente POS
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/recettes')}
+                  className="px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-100 border border-slate-200/90 text-xs font-semibold text-slate-800 transition"
+                >
+                  Recettes
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/vendeur/depenses')}
+                  className="px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-100 border border-slate-200/90 text-xs font-semibold text-slate-800 transition"
+                >
+                  Dépense
+                </button>
+              </div>
+
+              {/* Bloc encadré gris doux pour le montant principal */}
+              <div className="bg-slate-200/65 rounded-xl p-4 space-y-3">
+                <p className="text-xs font-medium text-slate-500">Trésorerie disponible</p>
+                <div>
+                  <p className="text-2xl font-bold text-slate-900 tracking-tight">
+                    {formatMoney(cashBalance)}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1 font-medium">
+                    ≈ {formatFc(cashBalance)}
+                  </p>
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-xs font-semibold">
-              <button
-                onClick={() => setFilterTx('all')}
-                className={`px-2.5 py-1 rounded-md ${filterTx === 'all' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-slate-500'}`}
-              >
-                Toutes
-              </button>
-              <button
-                onClick={() => setFilterTx('recettes')}
-                className={`px-2.5 py-1 rounded-md ${filterTx === 'recettes' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-slate-500'}`}
-              >
-                Recettes
-              </button>
-              <button
-                onClick={() => setFilterTx('depenses')}
-                className={`px-2.5 py-1 rounded-md ${filterTx === 'depenses' ? 'bg-white text-slate-900 shadow-2xs font-bold' : 'text-slate-500'}`}
-              >
-                Dépenses
-              </button>
+
+            {/* Carte B : Méthodes & Actions Rapides ("Deposit or buy crypto") */}
+            <div className="bg-[#F4F5F7] rounded-2xl border border-slate-200/80 p-4 space-y-3">
+              <h2 className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                Opérations rapides de caisse et gestion
+              </h2>
+
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => navigate('/pos/terminal')}
+                  className="w-full text-left bg-white hover:bg-slate-50 rounded-xl border border-slate-200/80 p-3 flex items-center justify-between gap-3 transition"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-full bg-slate-200/80 flex items-center justify-center text-slate-700 shrink-0">
+                      <Receipt className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-slate-900">Encaissement Caisse POS</p>
+                      <p className="text-[11px] text-slate-500 truncate">
+                        Cash USD, M-Pesa, Orange, Airtel & Reçu 80mm
+                      </p>
+                    </div>
+                  </div>
+                  <span className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigate('/vendeur/depenses')}
+                  className="w-full text-left bg-white hover:bg-slate-50 rounded-xl border border-slate-200/80 p-3 flex items-center justify-between gap-3 transition"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-full bg-slate-200/80 flex items-center justify-center text-slate-700 shrink-0">
+                      <MinusCircle className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-slate-900">Engager une Dépense</p>
+                      <p className="text-[11px] text-slate-500 truncate">
+                        Bon de Sortie transmis au Comptable en FC
+                      </p>
+                    </div>
+                  </div>
+                  <span className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50/70 text-slate-400 font-bold uppercase text-[10px] tracking-wider border-b border-slate-100">
-                <tr>
-                  <th className="px-5 py-3">Réf / Date</th>
-                  <th className="px-4 py-3">Tiers</th>
-                  <th className="px-4 py-3">Catégorie</th>
-                  <th className="px-4 py-3">Mode</th>
-                  <th className="px-4 py-3 text-right">Montant</th>
-                  <th className="px-5 py-3 text-center">Statut</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {TRANSACTIONS.map((tx, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/60 transition-colors">
-                    <td className="px-5 py-3.5">
-                      <div className="font-bold text-slate-800">{tx.ref}</div>
-                      <div className="text-[11px] text-slate-400">{tx.date}</div>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <div className="font-semibold text-slate-900">{tx.tiers}</div>
-                      <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded font-medium">
-                        {tx.badge}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5 text-slate-600 font-medium">{tx.category}</td>
-                    <td className="px-4 py-3.5 text-slate-500">{tx.mode}</td>
-                    <td className={`px-4 py-3.5 text-right font-extrabold ${tx.isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
-                      {tx.amount}
-                    </td>
-                    <td className="px-5 py-3.5 text-center">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                        {tx.status}
-                      </span>
-                    </td>
+          {/* Carte Basse : Flux & Activités ("Market" style) */}
+          <div className="bg-[#F4F5F7] rounded-2xl border border-slate-200/80 p-4 sm:p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-slate-900">Activités & Flux Récents</h2>
+              <button
+                type="button"
+                onClick={() => navigate('/comptabilite/ecritures')}
+                className="text-xs font-medium text-slate-500 hover:text-slate-900 inline-flex items-center gap-0.5"
+              >
+                <span>Voir tout</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {/* Onglets pilules */}
+            <div className="flex items-center gap-2 text-xs">
+              {(
+                [
+                  { id: 'ALL', label: 'Récents' },
+                  { id: 'POS', label: 'Ventes POS' },
+                  { id: 'DEPENSE', label: 'Dépenses' },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setActiveTab(t.id)}
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition ${
+                    activeTab === t.id
+                      ? 'bg-white text-slate-900 shadow-2xs border border-slate-200/80'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Tableau épuré */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-[540px] text-xs">
+                <thead>
+                  <tr className="text-[11px] font-medium text-slate-400 border-b border-slate-200/80">
+                    <th className="pb-2.5 pl-2">Opération</th>
+                    <th className="pb-2.5">Montant USD</th>
+                    <th className="pb-2.5">Variation</th>
+                    <th className="pb-2.5">Tendance</th>
+                    <th className="pb-2.5 pr-2 text-right">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="p-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
-            <span>Affichage de 4 sur 248 écritures</span>
-            <a href="#factures" className="font-bold text-blue-600 hover:text-blue-700">Voir tout le journal →</a>
+                </thead>
+                <tbody className="divide-y divide-slate-200/60">
+                  {filteredRows.map((row) => (
+                    <tr key={row.id} className="hover:bg-white/70 transition-colors">
+                      <td className="py-3 pl-2">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-full bg-slate-200/90 flex items-center justify-center text-slate-700 shrink-0">
+                            {row.category === 'DEPENSE' ? (
+                              <MinusCircle className="w-4 h-4" />
+                            ) : (
+                              <Wallet className="w-4 h-4" />
+                            )}
+                          </div>
+                          <div>
+                            <p className="font-bold text-slate-900">{row.title}</p>
+                            <p className="text-[10px] text-slate-400">{row.subtitle}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3">
+                        <span className="font-bold text-slate-900 block">
+                          {formatMoney(row.amountUsd)}
+                        </span>
+                        <span className="text-[10px] text-slate-400">{formatFc(row.amountUsd)}</span>
+                      </td>
+                      <td className="py-3 font-semibold text-slate-700">{row.changeLabel}</td>
+                      <td className="py-3">
+                        <MiniSparkline points={row.sparkline} />
+                      </td>
+                      <td className="py-3 pr-2 text-right">
+                        <button
+                          type="button"
+                          onClick={() => navigate(row.route)}
+                          className="px-3 py-1 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 transition"
+                        >
+                          Ouvrir
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
-        {/* Factures à échéance & IA Box */}
-        <div className="space-y-6">
-          {/* Factures à échéance & Alertes */}
-          <div className="bg-white p-5 rounded-xl border border-slate-200/80 shadow-2xs">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-rose-500" />
-                <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
-                  Factures à échéance & Alertes
-                </h2>
+        {/* ==================== COLONNE DROITE (4 COLS) ==================== */}
+        <div className="lg:col-span-4 space-y-4">
+          {/* Carte 1 : Synthèse Exercice ("VIP Lv. 0" style) */}
+          <div className="bg-[#F4F5F7] rounded-2xl border border-slate-200/80 p-4 space-y-3.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <TrendingUp className="w-4 h-4 text-slate-700" />
+                <h2 className="text-xs font-bold text-slate-900">Performance Mensuelle</h2>
               </div>
-              <span className="text-[10px] font-extrabold bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full border border-rose-100">
-                2 Critiques
-              </span>
+              <button
+                type="button"
+                onClick={() => navigate('/comptabilite/etats-financiers')}
+                className="text-[11px] font-medium text-slate-500 hover:text-slate-900 inline-flex items-center gap-0.5"
+              >
+                <span>Bilan</span>
+                <ChevronRight className="w-3 h-3" />
+              </button>
             </div>
-            <p className="text-[11px] text-slate-400 mb-3">Relances à effectuer et paiements prioritaires sous 48h</p>
 
-            <div className="space-y-2.5">
-              <div className="p-3 rounded-lg border border-rose-100 bg-rose-50/30 flex items-start justify-between">
-                <div>
-                  <div className="text-xs font-bold text-slate-900">Dieudonné Kasongo (Client)</div>
-                  <div className="text-[11px] text-rose-600 font-bold mt-0.5">Facture en retard de 5 jours</div>
-                  <div className="text-[10px] text-slate-400 mt-1">Facture FAC-2025-072 • Échéance 09 Mars</div>
-                </div>
-                <div className="text-right">
-                  <div className="text-xs font-extrabold text-slate-900">1 850,00 $</div>
-                  <button className="text-[11px] font-bold text-blue-600 hover:underline mt-1 block">
-                    Relancer
-                  </button>
-                </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="bg-slate-200/60 rounded-xl p-3">
+                <p className="text-[10px] text-slate-500 font-medium">Chiffre d’affaires</p>
+                <p className="text-sm font-bold text-slate-900 mt-1">
+                  {hideAmounts ? '••••••' : `$${monthlyRevenue.toLocaleString('en-US')}`}
+                </p>
               </div>
+              <div className="bg-slate-200/60 rounded-xl p-3">
+                <p className="text-[10px] text-slate-500 font-medium">Dépenses</p>
+                <p className="text-sm font-bold text-slate-900 mt-1">
+                  {hideAmounts ? '••••••' : `$${monthlyExpenses.toLocaleString('en-US')}`}
+                </p>
+              </div>
+            </div>
 
-              <div className="p-3 rounded-lg border border-amber-100 bg-amber-50/30 flex items-start justify-between">
-                <div>
-                  <div className="text-xs font-bold text-slate-900">Fournisseur Katanga Mining Logistics</div>
-                  <div className="text-[11px] text-amber-700 font-bold mt-0.5">À payer dans 48 heures</div>
-                  <div className="text-[10px] text-slate-400 mt-1">Réf BL-88492 • IBAN vérifié</div>
-                </div>
-                <div className="text-right">
-                  <div className="text-xs font-extrabold text-slate-900">3 200,00 $</div>
-                  <button className="text-[11px] font-bold text-emerald-600 hover:underline mt-1 block">
-                    Régler
-                  </button>
-                </div>
+            <div className="space-y-1.5 pt-1">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                <span>Marge nette estimée</span>
+                <span className="text-slate-900">{marginPct}%</span>
+              </div>
+              <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all"
+                  style={{ width: `${marginPct}%`, backgroundColor: activeBranding.primaryColor }}
+                />
               </div>
             </div>
           </div>
 
-          {/* Assistant IA Box */}
-          <div className="bg-white p-5 rounded-xl border border-indigo-100 shadow-2xs bg-gradient-to-br from-white via-indigo-50/20 to-blue-50/30">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-indigo-600" />
-                <h3 className="text-xs font-bold text-slate-900">Assistant IA Comptable</h3>
-              </div>
-              <span className="text-[10px] font-extrabold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-100">
-                SUGGESTION
-              </span>
+          {/* Carte 2 : Liaison Comptable Automatique ("Affiliate Program" style) */}
+          <div className="bg-[#F4F5F7] rounded-2xl border border-slate-200/80 p-4 flex items-center justify-between gap-3">
+            <div className="space-y-2">
+              <h2 className="text-xs font-bold text-slate-900">Liaison Caisse → Comptable</h2>
+              <p className="text-[11px] text-slate-500 leading-relaxed">
+                Reçus 80mm et Bons de sortie transmis avec validation auto à 00h00.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate('/comptabilite/ecritures')}
+                className="px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-800 transition"
+              >
+                Ouvrir le Journal
+              </button>
+            </div>
+            <div className="w-12 h-12 rounded-full bg-slate-200/90 flex items-center justify-center text-slate-700 shrink-0">
+              <BookOpen className="w-5 h-5" />
+            </div>
+          </div>
+
+          {/* Carte 3 : Informations ("Information" style) */}
+          <div className="bg-[#F4F5F7] rounded-2xl border border-slate-200/80 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-bold text-slate-900">Informations</h2>
+              <button
+                type="button"
+                onClick={() => navigate('/admin/utilisateurs-acces')}
+                className="text-[11px] font-medium text-slate-500 hover:text-slate-900 inline-flex items-center gap-0.5"
+              >
+                <span>Audit</span>
+                <ChevronRight className="w-3 h-3" />
+              </button>
             </div>
 
-            {iaValidated ? (
-              <div className="py-4 text-center text-xs text-emerald-700 font-bold flex items-center justify-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Association validée et enregistrée au grand livre !
-              </div>
-            ) : (
-              <>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Détection d'un écart de rapprochement de <strong>450,00 $</strong> sur le compte Société Générale. Le montant correspond exactement à l'avoir émis <strong>FAC-2025-085</strong>.
+            <div className="space-y-2">
+              <div className="bg-white rounded-xl border border-slate-200/70 p-3 space-y-1">
+                <p className="text-[11px] font-semibold text-slate-800 flex items-center gap-1.5">
+                  <Coins className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                  <span>Taux BCC synchronisé : 1 $ = {bccRate.toLocaleString('fr-FR')} FC</span>
                 </p>
+                <p className="text-[10px] text-slate-400 text-right">Temps réel</p>
+              </div>
 
-                <div className="flex items-center gap-2 mt-4">
-                  <button
-                    onClick={() => setIaValidated(true)}
-                    className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 rounded-lg shadow-2xs transition-colors"
-                  >
-                    ✓ Valider l'association
-                  </button>
-                  <button className="px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2 rounded-lg">
-                    Modifier
-                  </button>
-                  <button className="px-2 text-slate-400 hover:text-slate-600 text-xs">
-                    Ignorer
-                  </button>
-                </div>
-              </>
-            )}
+              <div className="bg-white rounded-xl border border-slate-200/70 p-3 space-y-1">
+                <p className="text-[11px] font-semibold text-slate-800 flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                  <span>Clôture automatique des opérations POS à 00h00</span>
+                </p>
+                <p className="text-[10px] text-slate-400 text-right">Actif</p>
+              </div>
+
+              <div className="bg-white rounded-xl border border-slate-200/70 p-3 space-y-1">
+                <p className="text-[11px] font-semibold text-slate-800 flex items-center gap-1.5">
+                  <Bell className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                  <span>4 comptes PME actifs : Admin, Comptable, Contrôleur, Gérant</span>
+                </p>
+                <p className="text-[10px] text-slate-400 text-right">RBAC Strict</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -377,6 +377,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return found || activeCompany.establishments[0];
   }, [activeCompany, activeEstablishmentId]);
 
+  // Personnalisation du logo et des couleurs propre à chaque PME
   const activeBranding: CompanyBranding = useMemo(() => {
     if (activeCompany?.branding?.useCustomBranding) {
       return activeCompany.branding;
@@ -384,6 +385,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return {
       ...DEFAULT_PLATFORM_BRANDING,
       companyId: activeCompany?.id || 1,
+      workspaceName: activeCompany?.tradeName || DEFAULT_PLATFORM_BRANDING.workspaceName,
+      logoText: activeCompany?.branding?.logoText || DEFAULT_PLATFORM_BRANDING.logoText,
+      logoUrl: activeCompany?.branding?.logoUrl,
+      primaryColor: activeCompany?.branding?.primaryColor || DEFAULT_PLATFORM_BRANDING.primaryColor,
+      secondaryColor: activeCompany?.branding?.secondaryColor || DEFAULT_PLATFORM_BRANDING.secondaryColor,
+      accentColor: activeCompany?.branding?.accentColor || DEFAULT_PLATFORM_BRANDING.accentColor,
+      buttonColor: activeCompany?.branding?.buttonColor || DEFAULT_PLATFORM_BRANDING.buttonColor,
       invoiceHeaderName: activeCompany?.branding?.invoiceHeaderName || DEFAULT_PLATFORM_BRANDING.invoiceHeaderName,
       receiptHeaderName: activeCompany?.branding?.receiptHeaderName || DEFAULT_PLATFORM_BRANDING.receiptHeaderName,
     };

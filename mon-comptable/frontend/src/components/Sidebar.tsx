@@ -36,6 +36,7 @@ import {
   Globe,
   Receipt,
   AlertTriangle,
+  Sparkles,
 } from 'lucide-react';
 import { useAuth, getBaseAllowedSpacesForRole } from '../context/AuthContext';
 import { STRICT_WORKSPACE_DEFINITIONS } from './Header';
@@ -82,14 +83,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+    `flex items-center gap-3 px-3 py-2 rounded-xl text-xs transition-all ${
       isActive
-        ? 'text-white shadow-sm font-bold'
-        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+        ? 'bg-slate-200/90 text-slate-900 font-bold'
+        : 'font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-100/80'
     }`;
 
-  const getActiveStyle = (isActive: boolean) =>
-    isActive ? { backgroundColor: activeBranding.buttonColor } : undefined;
+  const getActiveStyle = (_isActive: boolean) => undefined;
 
   return (
     <>
@@ -746,7 +746,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
                       style={({ isActive }) => getActiveStyle(isActive)}
                     >
                       <Palette className="w-4 h-4" />
-                      <span>Identité Visuelle White Label</span>
+                      <span>Logo & Couleurs de l’Entreprise</span>
                     </NavLink>
                     <NavLink
                       to="/admin/entreprises"
@@ -810,7 +810,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
                       style={({ isActive }) => getActiveStyle(isActive)}
                     >
                       <Palette className="w-4 h-4" />
-                      <span>Personnalisation White Label</span>
+                      <span>Logo & Couleurs PME</span>
                     </NavLink>
                     <NavLink
                       to="/admin/utilisateurs-acces"
@@ -826,8 +826,22 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
             )}
         </div>
 
-        {/* Footer info avec isolation tenant */}
+        {/* Footer info avec accès direct Assistant IA */}
         <div className="p-4 border-t border-slate-100 space-y-2">
+          <NavLink
+            to="/assistant-ia"
+            className={({ isActive }) =>
+              `flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                isActive
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-[#F4F5F7] text-slate-800 hover:bg-slate-200/80 border border-slate-200/80'
+              }`
+            }
+          >
+            <Sparkles className="w-4 h-4 shrink-0" />
+            <span>Assistant IA (Chat & Audio)</span>
+          </NavLink>
+
           {activeUserGrants.length > 0 && (
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-2 text-[10px] text-amber-900">
               <p className="font-extrabold flex items-center gap-1">

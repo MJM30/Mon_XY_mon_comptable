@@ -571,13 +571,14 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
             )}
           </div>
 
-          {/* Bouton IA */}
+          {/* Bouton IA Conversationnelle */}
           <button
-            onClick={() => setShowAiModal(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-gradient-to-r from-blue-50 to-indigo-50 text-indigo-700 border border-indigo-200/80 rounded-xl text-xs font-bold hover:shadow-xs transition"
+            onClick={() => navigate('/assistant-ia')}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-2xs transition"
+            title="Ouvrir l'Assistant IA Conversationnel & Vocal (PDF, Word, Excel)"
           >
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-            <span className="hidden md:inline">IA</span>
+            <Sparkles className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">Assistant IA</span>
           </button>
 
           {/* Menu Profil & Switcher de Rôles / Entreprises */}
