@@ -87,13 +87,13 @@ export const Login: React.FC = () => {
           />
 
           {/* En-tête Logo */}
-          <div className="relative z-10 flex items-center gap-2.5">
+          <div className="relative z-10 flex items-center gap-3.5">
             <img
               src="/logo-monxy.jpg"
               alt="Mon X.Y"
-              className="w-9 h-9 rounded-xl object-cover border border-white/25 shadow-sm"
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-white/25 shadow-lg"
             />
-            <span className="font-bold text-base tracking-tight text-white">
+            <span className="font-bold text-xl sm:text-2xl tracking-tight text-white">
               Mon X.Y
             </span>
           </div>
