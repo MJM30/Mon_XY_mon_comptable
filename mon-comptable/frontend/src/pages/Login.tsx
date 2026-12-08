@@ -36,14 +36,13 @@ export const Login: React.FC = () => {
   const {
     register,
     handleSubmit,
-    setValue,
     watch,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: 'admin@monxy.cd',
-      password: 'Admin123!',
+      email: '',
+      password: '',
       rememberMe: true,
     },
   });
@@ -62,12 +61,6 @@ export const Login: React.FC = () => {
     } else {
       setServerError(result.error || 'Identifiants invalides. Veuillez réessayer.');
     }
-  };
-
-  const fillDemoAccount = (email: string, pass: string) => {
-    setValue('email', email, { shouldValidate: true });
-    setValue('password', pass, { shouldValidate: true });
-    setServerError(null);
   };
 
   return (
@@ -305,47 +298,6 @@ export const Login: React.FC = () => {
                 )}
               </button>
             </form>
-
-            {/* Exemples de connexion par nom de domaine */}
-            <div className="pt-2 space-y-2">
-              <p className="text-[11px] text-center text-slate-400">
-                Exemples par domaine (rôle@entreprise.cd)
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => fillDemoAccount('admin@monxy.cd', 'Admin123!')}
-                  className="py-2 px-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-left transition"
-                >
-                  <span className="block text-[11px] font-semibold text-slate-800">🛡️ Admin PME</span>
-                  <span className="block text-[10px] text-slate-400 truncate">admin@monxy.cd</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fillDemoAccount('compta@salonelegance.cd', 'Compta123!')}
-                  className="py-2 px-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-left transition"
-                >
-                  <span className="block text-[11px] font-semibold text-slate-800">📖 Comptable</span>
-                  <span className="block text-[10px] text-slate-400 truncate">compta@salonelegance.cd</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fillDemoAccount('controleur@legourmet-kin.cd', 'Controleur123!')}
-                  className="py-2 px-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-left transition"
-                >
-                  <span className="block text-[11px] font-semibold text-slate-800">⚖️ Contrôleur</span>
-                  <span className="block text-[10px] text-slate-400 truncate">controleur@legourmet-kin.cd</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fillDemoAccount('gerant@maisonkasai.cd', 'Gerant123!')}
-                  className="py-2 px-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-left transition"
-                >
-                  <span className="block text-[11px] font-semibold text-slate-800">👔 Gérant POS</span>
-                  <span className="block text-[10px] text-slate-400 truncate">gerant@maisonkasai.cd</span>
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </div>
