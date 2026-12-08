@@ -10,15 +10,16 @@ import {
 
 export const DEFAULT_PLATFORM_BRANDING: CompanyBranding = {
   companyId: 0,
-  workspaceName: 'Mon X.Y mon comptable',
-  dashboardTitle: 'Mon X.Y mon comptable — Plateforme SaaS PME',
-  invoiceHeaderName: 'MON X.Y MON COMPTABLE — GESTION FINANCIÈRE',
+  workspaceName: 'Mon X.Y',
+  dashboardTitle: 'Mon X.Y — Plateforme SaaS PME',
+  invoiceHeaderName: 'MON X.Y — GESTION FINANCIÈRE',
   receiptHeaderName: 'MON X.Y — TICKET DE CAISSE OFFICIEL',
   logoText: 'XY',
-  primaryColor: '#1d4ed8', // blue-700
-  secondaryColor: '#0f172a', // slate-900
-  accentColor: '#4f46e5', // indigo-600
-  buttonColor: '#2563eb', // blue-600
+  logoUrl: '/logo-monxy.jpg',
+  primaryColor: '#0B2B5C',
+  secondaryColor: '#061A3A',
+  accentColor: '#1D74C6',
+  buttonColor: '#0B2B5C',
   receiptFooterText: 'Merci de votre confiance ! Marchandise vendue ni reprise ni échangée après 48h.',
   invoiceFooterText: 'Facture conforme aux normes DGI RDC — Règlement en USD ($) par Cash, Mobile Money ou Virement.',
   useCustomBranding: false,
@@ -30,7 +31,7 @@ export const INITIAL_TENANT_COMPANIES: TenantCompany[] = [
     code: 'ENT-RDC-001',
     slug: 'mon-xy-pos-rdc',
     name: 'Mon X.Y Technologies & POS SARL',
-    tradeName: 'Mon X.Y mon comptable',
+    tradeName: 'Mon X.Y',
     address: '142 Boulevard du 30 Juin, Commune de la Gombe',
     country: 'RD Congo',
     city: 'Kinshasa',
@@ -46,15 +47,16 @@ export const INITIAL_TENANT_COMPANIES: TenantCompany[] = [
     status: 'ACTIVE',
     branding: {
       companyId: 1,
-      workspaceName: 'Mon X.Y mon comptable',
+      workspaceName: 'Mon X.Y',
       dashboardTitle: 'Pilotage Commercial & Comptabilité Mon X.Y',
       invoiceHeaderName: 'MON X.Y TECHNOLOGIES & POS SARL — KINSHASA GOMBE',
       receiptHeaderName: 'MON X.Y CAISSE CENTRALE GOMBE',
       logoText: 'XY',
-      primaryColor: '#1d4ed8',
-      secondaryColor: '#0f172a',
-      accentColor: '#4f46e5',
-      buttonColor: '#2563eb',
+      logoUrl: '/logo-monxy.jpg',
+      primaryColor: '#0B2B5C',
+      secondaryColor: '#061A3A',
+      accentColor: '#1D74C6',
+      buttonColor: '#0B2B5C',
       receiptFooterText: 'Garantie constructeur 12 mois sur tous les terminaux TaixunPOS. Support technique : +243 81 555 0101',
       invoiceFooterText: 'Compte Rawbank USD : 05100-01045896201-44 • M-Pesa Marchand : 880145 • Assujetti TVA 16%',
       useCustomBranding: false,
@@ -947,7 +949,7 @@ export const INITIAL_AUDIT_LOGS: AuditLogEvent[] = [
   {
     id: 5001,
     companyId: 1,
-    companyName: 'Mon X.Y mon comptable',
+    companyName: 'Mon X.Y',
     userId: 1,
     userName: 'Dieudonné Kasongo',
     userRole: 'ADMIN',
@@ -961,7 +963,7 @@ export const INITIAL_AUDIT_LOGS: AuditLogEvent[] = [
   {
     id: 5002,
     companyId: 1,
-    companyName: 'Mon X.Y mon comptable',
+    companyName: 'Mon X.Y',
     userId: 3,
     userName: 'Mireille Kabongo',
     userRole: 'ACCOUNTANT',
@@ -989,7 +991,7 @@ export const INITIAL_AUDIT_LOGS: AuditLogEvent[] = [
   {
     id: 5004,
     companyId: 1,
-    companyName: 'Mon X.Y mon comptable',
+    companyName: 'Mon X.Y',
     userId: 2,
     userName: 'Felly Ilunga',
     userRole: 'MANAGER',
@@ -1003,7 +1005,7 @@ export const INITIAL_AUDIT_LOGS: AuditLogEvent[] = [
   {
     id: 5005,
     companyId: 1,
-    companyName: 'Mon X.Y mon comptable',
+    companyName: 'Mon X.Y',
     userId: 7,
     userName: 'Jean-Paul Mukendi',
     userRole: 'CONTROLLER',

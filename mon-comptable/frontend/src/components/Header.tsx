@@ -230,8 +230,8 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
               </div>
               <span className="text-[10px] font-semibold text-slate-500 leading-none truncate max-w-[150px]">
                 {activeBranding.useCustomBranding
-                  ? `${activeCompany.city} • White Label`
-                  : 'Mon X.Y mon comptable'}
+                  ? `${activeCompany.city} • ${activeCompany.code}`
+                  : 'Mon X.Y'}
               </span>
             </div>
           </div>
@@ -612,7 +612,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
             </button>
 
             {showUserMenu && (
-              <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2.5 z-50 text-xs space-y-2">
+              <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2.5 z-50 text-xs space-y-2">
                 <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
                   <p className="font-extrabold text-slate-900">{user?.name}</p>
                   <p className="text-[11px] text-slate-500">{user?.email}</p>
@@ -623,86 +623,6 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
                     <span className="text-[10px] px-2 py-0.5 bg-slate-200 text-slate-800 font-bold rounded-full">
                       {activeCompany.tradeName}
                     </span>
-                  </div>
-                </div>
-
-                {/* Simulateur Rapide des 4 Comptes par PME */}
-                <div className="space-y-0.5">
-                  <p className="text-[10px] uppercase font-extrabold text-slate-400 px-2 py-1">
-                    Les 4 Comptes de la PME (RBAC Strict)
-                  </p>
-
-                  <button
-                    onClick={() => handleRoleSimulation('ADMIN', true)}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 flex items-center justify-between"
-                  >
-                    <div>
-                      <span className="font-bold text-slate-900">1. 🛡️ Administrateur PME (ADMIN)</span>
-                      <span className="block text-[10px] text-slate-500">
-                        Accès complet entreprise + White Label & Accès Temp.
-                      </span>
-                    </div>
-                    {user?.role === 'ADMIN' && <CheckCircle2 className="w-4 h-4 text-blue-600" />}
-                  </button>
-
-                  <button
-                    onClick={() => handleRoleSimulation('ACCOUNTANT', true)}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-blue-50 flex items-center justify-between"
-                  >
-                    <div>
-                      <span className="font-bold text-slate-900">2. 📘 Comptable (ACCOUNTANT)</span>
-                      <span className="block text-[10px] text-slate-500">
-                        Extension Financière (Comptabilité en FC, Trésorerie & Analytique)
-                      </span>
-                    </div>
-                    {user?.role === 'ACCOUNTANT' && <CheckCircle2 className="w-4 h-4 text-blue-600" />}
-                  </button>
-
-                  <button
-                    onClick={() => handleRoleSimulation('CONTROLLER', true)}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-purple-50 flex items-center justify-between"
-                  >
-                    <div>
-                      <span className="font-bold text-slate-900">3. ⚖️ Contrôleur Financier</span>
-                      <span className="block text-[10px] text-slate-500">
-                        Contrôle Financier, Vérification Paiements, Audit & Budgets
-                      </span>
-                    </div>
-                    {(user?.role === 'CONTROLLER' || user?.role === 'FINANCE') && (
-                      <CheckCircle2 className="w-4 h-4 text-purple-600" />
-                    )}
-                  </button>
-
-                  <button
-                    onClick={() => handleRoleSimulation('MANAGER', true)}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-emerald-50 flex items-center justify-between"
-                  >
-                    <div>
-                      <span className="font-bold text-slate-900">4. 👔 Gérant (Ventes POS, Caisse & Gestion)</span>
-                      <span className="block text-[10px] text-slate-500">
-                        Fusion Gérant + Vendeur + Caissier (POS, Dépenses, Commercial & Tiers)
-                      </span>
-                    </div>
-                    {(user?.role === 'MANAGER' ||
-                      user?.role === 'SELLER' ||
-                      user?.role === 'CASHIER') && (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    )}
-                  </button>
-
-                  <div className="pt-1 mt-1 border-t border-slate-100">
-                    <button
-                      onClick={() => handleRoleSimulation('SUPER_ADMIN', true)}
-                      className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-rose-50 flex items-center justify-between"
-                    >
-                      <div>
-                        <span className="font-bold text-rose-900">🌐 Super Admin Plateforme SaaS</span>
-                        <span className="block text-[10px] text-rose-600">
-                          Gestion Multi-Entreprises & Onboarding 7 étapes
-                        </span>
-                      </div>
-                      {user?.role === 'SUPER_ADMIN' && <CheckCircle2 className="w-4 h-4 text-rose-600" />}
-                    </button>
                   </div>
                 </div>
 

@@ -80,7 +80,7 @@ const buildDocumentHtml = (doc: AiGeneratedDocument): string => {
   </table>
 
   <div class="footer">
-    ${doc.footerNote} — Document généré par l'Assistant IA Mon X.Y mon comptable (Normes SYSCOHADA RDC).
+    ${doc.footerNote} — Document généré par l'Assistant IA Mon X.Y (Normes SYSCOHADA RDC).
   </div>
 </body>
 </html>`;

@@ -255,6 +255,73 @@ const DEMO_USERS: Record<string, { pass: string; user: User }> = {
  * 4. GÉRANT (MANAGER — inclut Vendeur & Caissier fusionnés) : Gestion commerciale & trésorerie ('gestion-commerciale') + Ventes POS & Caisse ('ventes-pos') + Tiers et Gestion ('tiers-gestion')
  * - SUPER ADMINISTRATEUR (SUPER_ADMIN) : Plateforme SaaS ('plateforme-saas') + Tous les espaces
  */
+/**
+ * Résout automatiquement l'entreprise PME (via le nom de domaine de l'e-mail)
+ * et le rôle métier (via le préfixe de l'e-mail : admin@, compta@, controleur@, gerant@).
+ */
+export function resolveCompanyAndRoleFromEmail(
+  rawEmail: string,
+  companiesList: TenantCompany[]
+): {
+  company: TenantCompany | null;
+  role: UserRole | null;
+  roleLabel: string;
+  expectedPass: string;
+} {
+  const email = rawEmail.trim().toLowerCase();
+  const atIndex = email.indexOf('@');
+  if (atIndex <= 0 || atIndex === email.length - 1) {
+    return { company: null, role: null, roleLabel: '', expectedPass: '' };
+  }
+
+  const localPart = email.slice(0, atIndex);
+  const domain = email.slice(atIndex + 1);
+
+  // 1. Détection de l'entreprise PME via le domaine de l'e-mail
+  const matchedCompany =
+    companiesList.find((c) => {
+      const compDomain = c.email?.split('@')[1]?.toLowerCase();
+      if (compDomain && compDomain === domain) return true;
+      const cleanSlug = c.slug.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const cleanDomainName = domain.split('.')[0].replace(/[^a-z0-9]/g, '');
+      return cleanDomainName.length >= 3 && cleanSlug.includes(cleanDomainName);
+    }) || null;
+
+  // 2. Détection du rôle métier via le préfixe de l'e-mail
+  let role: UserRole | null = null;
+  let roleLabel = '';
+  let expectedPass = '';
+
+  if (localPart.includes('superadmin')) {
+    role = 'SUPER_ADMIN';
+    roleLabel = 'Super Admin SaaS';
+    expectedPass = 'SuperAdmin123!';
+  } else if (localPart.includes('admin') || localPart.includes('direction') || localPart.includes('dg')) {
+    role = 'ADMIN';
+    roleLabel = 'Administrateur PME';
+    expectedPass = 'Admin123!';
+  } else if (localPart.includes('compta') || localPart.includes('accountant')) {
+    role = 'ACCOUNTANT';
+    roleLabel = 'Comptable';
+    expectedPass = 'Compta123!';
+  } else if (localPart.includes('controleur') || localPart.includes('controller') || localPart.includes('finance') || localPart.includes('audit')) {
+    role = 'CONTROLLER';
+    roleLabel = 'Contrôleur Financier';
+    expectedPass = 'Controleur123!';
+  } else if (
+    localPart.includes('gerant') ||
+    localPart.includes('manager') ||
+    localPart.includes('vendeur') ||
+    localPart.includes('caisse')
+  ) {
+    role = 'MANAGER';
+    roleLabel = 'Gérant (POS & Caisse)';
+    expectedPass = 'Gerant123!';
+  }
+
+  return { company: matchedCompany, role, roleLabel, expectedPass };
+}
+
 export function getBaseAllowedSpacesForRole(role: UserRole): WorkspaceSpaceId[] {
   switch (role) {
     case 'MANAGER':
@@ -452,7 +519,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Injection dynamique du titre de page et variables CSS White Label
   useEffect(() => {
-    document.title = activeBranding.dashboardTitle || 'Mon X.Y mon comptable';
+    document.title = activeBranding.dashboardTitle || 'Mon X.Y';
     document.documentElement.style.setProperty('--wl-primary', activeBranding.primaryColor);
     document.documentElement.style.setProperty('--wl-secondary', activeBranding.secondaryColor);
     document.documentElement.style.setProperty('--wl-accent', activeBranding.accentColor);
@@ -602,34 +669,119 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { success: true, redirectUrl };
     } catch (apiError: any) {
       const normalizedEmail = email.trim().toLowerCase();
+      const resolved = resolveCompanyAndRoleFromEmail(normalizedEmail, companies);
       const demoAccount = DEMO_USERS[normalizedEmail];
 
-      if (demoAccount && demoAccount.pass === pass) {
-        const dummyToken = `demo_jwt_token_${demoAccount.user.role}_${Date.now()}`;
-        const storage = rememberMe ? localStorage : sessionStorage;
-        storage.setItem('optima_token', dummyToken);
-        storage.setItem('optima_user', JSON.stringify(demoAccount.user));
+      // 1. Authentification automatique par nom de domaine de l'entreprise + rôle dans l'adresse mail
+      if (resolved.company && resolved.role) {
+        const validPasswords = [
+          resolved.expectedPass,
+          'Admin123!',
+          'Compta123!',
+          'Controleur123!',
+          'Gerant123!',
+          'Vendeur123!',
+          'Caisse123!',
+        ];
+        if (validPasswords.includes(pass)) {
+          const targetCompany = resolved.company;
+          switchCompany(targetCompany.id);
 
-        setToken(dummyToken);
-        setUser(demoAccount.user);
-        const spaces = getBaseAllowedSpacesForRole(demoAccount.user.role);
-        setActiveSpaceState(spaces[0]);
-        setIsLoading(false);
+          const roleProfiles: Record<
+            string,
+            { id: number; name: string; title: string; permissions: string[] }
+          > = {
+            SUPER_ADMIN: {
+              id: 99,
+              name: 'Cédric Lukombe (Super Admin)',
+              title: 'Super Administrateur Plateforme SaaS',
+              permissions: ['ALL_PLATFORM', 'MANAGE_TENANTS', 'ONBOARD_COMPANIES'],
+            },
+            ADMIN: {
+              id: 1,
+              name: `Admin ${targetCompany.tradeName}`,
+              title: `Administrateur PME — ${targetCompany.tradeName}`,
+              permissions: [
+                'COMPANY_ADMIN',
+                'MANAGE_USERS',
+                'GRANT_TEMP_ACCESS',
+                'WHITE_LABEL_CONFIG',
+                'ENTRY_CREATE',
+                'ENTRY_VALIDATE',
+                'PERIOD_CLOSE',
+              ],
+            },
+            ACCOUNTANT: {
+              id: 3,
+              name: `Comptable ${targetCompany.tradeName}`,
+              title: `Comptable SYSCOHADA — ${targetCompany.tradeName}`,
+              permissions: ['ENTRY_CREATE', 'ENTRY_VALIDATE', 'PERIOD_CLOSE', 'FINANCIAL_STATEMENTS'],
+            },
+            CONTROLLER: {
+              id: 7,
+              name: `Contrôleur ${targetCompany.tradeName}`,
+              title: `Contrôleur Financier — ${targetCompany.tradeName}`,
+              permissions: ['AUDIT_READ_ONLY', 'REPORT_ANOMALY', 'BUDGET_CONTROL', 'VERIFY_PAYMENTS'],
+            },
+            MANAGER: {
+              id: 2,
+              name: targetCompany.establishments[0]?.managerName || `Gérant ${targetCompany.tradeName}`,
+              title: `Gérant (Commercial, Ventes POS & Caisse) — ${targetCompany.tradeName}`,
+              permissions: [
+                'COMMERCIAL_MANAGEMENT',
+                'TREASURY_MANAGEMENT',
+                'TIERS_MANAGEMENT',
+                'STOCK_MANAGEMENT',
+                'POS_SALE',
+                'POS_CASH_COLLECTION',
+                'POS_DISCOUNT_STANDARD',
+                'POS_PRINT_RECEIPT',
+              ],
+            },
+          };
 
-        logAuditEvent(
-          'LOGIN',
-          'Authentification',
-          `Connexion réussie de ${demoAccount.user.name} (${demoAccount.user.role}) sur l'entreprise ${activeCompany.tradeName}.`
-        );
+          const baseProfile = demoAccount?.user
+            ? {
+                ...demoAccount.user,
+                companyId: targetCompany.id,
+              }
+            : {
+                ...(roleProfiles[resolved.role] || roleProfiles.MANAGER),
+                email: normalizedEmail,
+                role: resolved.role,
+                isAccredited: true,
+                companyId: targetCompany.id,
+              };
 
-        const redirectUrl = getDefaultRouteForRole(demoAccount.user.role, demoAccount.user.isAccredited);
-        return { success: true, redirectUrl };
+          const dummyToken = `demo_jwt_token_${baseProfile.role}_${targetCompany.id}_${Date.now()}`;
+          const storage = rememberMe ? localStorage : sessionStorage;
+          storage.setItem('optima_token', dummyToken);
+          storage.setItem('optima_user', JSON.stringify(baseProfile));
+
+          setToken(dummyToken);
+          setUser(baseProfile);
+          const spaces = getBaseAllowedSpacesForRole(baseProfile.role);
+          setActiveSpaceState(spaces[0]);
+          setIsLoading(false);
+
+          logAuditEvent(
+            'LOGIN',
+            'Authentification par Domaine',
+            `Connexion de ${baseProfile.name} (${baseProfile.role}) détectée automatiquement via le domaine de "${targetCompany.tradeName}".`
+          );
+
+          const redirectUrl = getDefaultRouteForRole(baseProfile.role, baseProfile.isAccredited);
+          return { success: true, redirectUrl };
+        }
       }
 
       setIsLoading(false);
-      const message =
-        apiError?.response?.data?.message ||
-        'Adresse e-mail ou mot de passe incorrect. Veuillez vérifier vos identifiants.';
+      const message = !resolved.company
+        ? "Domaine d'entreprise non reconnu dans cette adresse e-mail (ex: admin@monxy.cd, compta@salonelegance.cd, gerant@legourmet-kin.cd)."
+        : !resolved.role
+        ? "Rôle non reconnu dans l'adresse e-mail. Utilisez un préfixe métier : admin@, compta@, controleur@ ou gerant@."
+        : apiError?.response?.data?.message ||
+          'Mot de passe incorrect. Veuillez vérifier vos identifiants.';
       return { success: false, error: message };
     }
   };
@@ -874,7 +1026,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     logAuditEvent(
       'BRANDING_RESET',
       'Personnalisation White Label',
-      `Restauration du thème par défaut "Mon X.Y mon comptable" pour "${activeCompany.tradeName}".`
+      `Restauration du thème par défaut "Mon X.Y" pour "${activeCompany.tradeName}".`
     );
   };
 

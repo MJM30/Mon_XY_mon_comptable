@@ -112,7 +112,7 @@ export interface SellerExpenseRecord {
 const SELLER_EXPENSES_STORAGE_KEY = 'monxy_seller_expenses_v1';
 
 export const getStoredSellerExpenses = (
-  companyName = 'Mon X.Y mon comptable',
+  companyName = 'Mon X.Y',
   establishmentName = 'Point de vente Principal',
   receiptHeader = 'BON DE SORTIE DE CAISSE'
 ): SellerExpenseRecord[] => {
