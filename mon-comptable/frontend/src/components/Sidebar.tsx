@@ -37,6 +37,7 @@ import {
   Receipt,
   AlertTriangle,
   Sparkles,
+  Gift,
 } from 'lucide-react';
 import { useAuth, getBaseAllowedSpacesForRole } from '../context/AuthContext';
 import { STRICT_WORKSPACE_DEFINITIONS } from './Header';
@@ -596,6 +597,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
                       <Package className="w-4 h-4" />
                       <span>Gestion des Stocks</span>
                     </NavLink>
+                    <NavLink
+                      to="/fidelite/dashboard"
+                      className={navLinkClass}
+                      style={({ isActive }) => getActiveStyle(isActive)}
+                    >
+                      <Gift className="w-4 h-4" />
+                      <span>Fidélité & WhatsApp</span>
+                    </NavLink>
                   </nav>
                 </div>
 
@@ -826,20 +835,23 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
             )}
         </div>
 
-        {/* Footer info avec accès direct Assistant IA */}
+        {/* Footer info avec accès direct Mon comptable (IA) */}
         <div className="p-4 border-t border-slate-100 space-y-2">
           <NavLink
             to="/assistant-ia"
             className={({ isActive }) =>
               `flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                 isActive
-                  ? 'bg-slate-900 text-white'
+                  ? 'text-white shadow-xs'
                   : 'bg-[#F4F5F7] text-slate-800 hover:bg-slate-200/80 border border-slate-200/80'
               }`
             }
+            style={({ isActive }) =>
+              isActive ? { backgroundColor: activeBranding.primaryColor } : undefined
+            }
           >
             <Sparkles className="w-4 h-4 shrink-0" />
-            <span>Assistant IA (Chat & Audio)</span>
+            <span>Mon comptable (IA)</span>
           </NavLink>
 
           {activeUserGrants.length > 0 && (

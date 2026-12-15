@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -9,7 +9,6 @@ import {
   AlertCircle,
   Loader2,
   Check,
-  Sparkles,
 } from 'lucide-react';
 import { useAuth, resolveCompanyAndRoleFromEmail } from '../context/AuthContext';
 
@@ -91,25 +90,21 @@ export const Login: React.FC = () => {
             <img
               src="/logo-monxy.jpg"
               alt="Mon X.Y"
-              className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl object-cover border border-white/25 shadow-xl"
+              className="w-28 h-28 sm:w-36 sm:h-36 rounded-full object-cover border border-white/25 shadow-xl"
             />
           </div>
 
-          {/* Zone centrale : Pilules flottantes + Titre + Avatars */}
+          {/* Zone centrale : Pilules flottantes + Titre */}
           <div className="relative z-10 my-8 space-y-6">
-            {/* Pilules flottantes supérieures */}
-            <div className="flex items-center justify-between gap-2 text-[11px] font-medium">
+            {/* Pilule flottante supérieure */}
+            <div className="flex items-center justify-start gap-2 text-[11px] font-medium">
               <span className="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-blue-100 shadow-sm">
                 Taux BCC Temps Réel
               </span>
-              <span className="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-blue-100 shadow-sm -mt-6 hidden sm:inline-block">
-                Ventes POS & Caisse
-              </span>
             </div>
 
-            {/* Étoile + Titre Hero */}
+            {/* Titre Hero */}
             <div className="space-y-3 pt-2">
-              <Sparkles className="w-6 h-6 text-white fill-white" />
               <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-[1.15] text-white">
                 Pilotez votre PME
                 <br />
@@ -117,33 +112,10 @@ export const Login: React.FC = () => {
               </h1>
             </div>
 
-            {/* Avatars superposés + texte */}
-            <div className="flex items-center gap-3 pt-1">
-              <div className="flex -space-x-2">
-                {[
-                  { init: 'DK', bg: '#2563EB' },
-                  { init: 'MK', bg: '#0EA5E9' },
-                  { init: 'JM', bg: '#6366F1' },
-                  { init: 'FI', bg: '#10B981' },
-                ].map((av) => (
-                  <span
-                    key={av.init}
-                    className="w-8 h-8 rounded-full border-2 border-[#0B2255] text-[10px] font-bold text-white flex items-center justify-center shadow-xs"
-                    style={{ backgroundColor: av.bg }}
-                  >
-                    {av.init}
-                  </span>
-                ))}
-              </div>
-              <p className="text-xs text-blue-100/90 leading-snug">
-                4 comptes connectés pour chaque PME
-              </p>
-            </div>
-
             {/* Pilules flottantes inférieures */}
             <div className="flex items-center justify-between gap-2 pt-4 text-[11px] font-medium">
               <span className="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-blue-100 shadow-sm">
-                SYSCOHADA & Bilan FC
+                SYSCOHADA & Bilan CDF
               </span>
               <span className="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-blue-100 shadow-sm hidden sm:inline-block">
                 Assistant IA Vocal
@@ -169,7 +141,7 @@ export const Login: React.FC = () => {
                 Bienvenue ! 👋
               </h2>
               <p className="text-xs text-slate-500 leading-relaxed">
-                Connectez-vous à votre espace <strong>Mon X.Y</strong> pour gérer votre caisse, vos finances et vos rapports IA.
+                Pour gérer votre comptabilité, votre trésorerie et vos clients
               </p>
             </div>
 

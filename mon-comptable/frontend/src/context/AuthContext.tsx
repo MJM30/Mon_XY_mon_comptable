@@ -517,13 +517,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [user, allowedSpaces, activeSpace]);
 
-  // Injection dynamique du titre de page et variables CSS White Label
+  // Injection dynamique du titre de page, favicon et variables CSS aux couleurs du logo
   useEffect(() => {
     document.title = activeBranding.dashboardTitle || 'Mon X.Y';
     document.documentElement.style.setProperty('--wl-primary', activeBranding.primaryColor);
     document.documentElement.style.setProperty('--wl-secondary', activeBranding.secondaryColor);
     document.documentElement.style.setProperty('--wl-accent', activeBranding.accentColor);
     document.documentElement.style.setProperty('--wl-button', activeBranding.buttonColor);
+
+    if (activeBranding.logoUrl && activeBranding.useCustomBranding) {
+      const iconLink = document.querySelector("link[rel~='icon']") as HTMLLinkElement | null;
+      if (iconLink) {
+        iconLink.href = activeBranding.logoUrl;
+      }
+    }
   }, [activeBranding]);
 
   const setActiveSpace = (space: WorkspaceSpaceId) => {

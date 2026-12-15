@@ -25,13 +25,27 @@ import {
   ChefHat,
   Calendar,
   MinusCircle,
+  QrCode,
+  Gift,
+  X,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
-  SECTOR_CATALOG_ITEMS,
+  LoyaltyCard,
+  generateQrSvgDataUrl,
+  getLoyaltyProgram,
+  redeemLoyaltyReward,
+  stampLoyaltyCard,
+} from '../../utils/loyaltyStore';
+import {
   INITIAL_SECTOR_ACTIVE_ORDERS,
 } from '../../data/multiTenantMockData';
+import {
+  ManagedCatalogItem,
+  getCompanyCatalog,
+  subscribeToCatalogUpdates,
+} from '../../utils/productCatalogStore';
 import {
   createAccountingEntryFromPosReceipt,
   getStoredBccExchangeRate,
@@ -86,7 +100,7 @@ export const SectorPosTerminal: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
 
-  // Taux officiel BCC en temps réel (1 USD = 2 261 FC)
+  // Taux officiel BCC en temps réel (1 USD = 2 261 CDF)
   const [bccRate, setBccRate] = useState<number>(getStoredBccExchangeRate);
 
   useEffect(() => {
@@ -121,6 +135,66 @@ export const SectorPosTerminal: React.FC = () => {
 
   // Ticket imprimable affiché en modal après validation
   const [printedReceipt, setPrintedReceipt] = useState<CompletedPosReceipt | null>(null);
+
+  // Scanner Carte Fidélité en Caisse POS
+  const [showLoyaltyScanner, setShowLoyaltyScanner] = useState(false);
+  const [loyaltyScanInput, setLoyaltyScanInput] = useState('');
+  const [loyaltyScanResult, setLoyaltyScanResult] = useState<{
+    card?: LoyaltyCard;
+    message: string;
+    isError?: boolean;
+    rewardAvailable?: boolean;
+  } | null>(null);
+
+  const handleLoyaltyStampSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!loyaltyScanInput.trim()) return;
+    try {
+      const res = stampLoyaltyCard({
+        companyId: activeCompany.id,
+        companyName: activeCompany.tradeName,
+        query: loyaltyScanInput,
+        saleAmountUsd: totalUsd > 0 ? totalUsd : undefined,
+      });
+      setLoyaltyScanResult({
+        card: res.card,
+        rewardAvailable: res.rewardAvailable,
+        message: res.rewardAvailable
+          ? `🎉 Récompense disponible pour ${res.card.customerName} (${res.card.currentStamps} tampons) !`
+          : `✅ +${res.stampsAdded} tampon attribué à ${res.card.customerName} (${res.card.currentStamps}/${getLoyaltyProgram(activeCompany.id).stampsRequired}). Message WhatsApp envoyé !`,
+      });
+      setLoyaltyScanInput('');
+      logAuditEvent(
+        'POS_SALE_COMPLETED',
+        'Fidélité POS',
+        `Tamponnage carte fidélité de ${res.card.customerName} (${res.card.phoneE164}) par ${user?.name}.`
+      );
+    } catch (err: any) {
+      setLoyaltyScanResult({
+        message: err.message || 'Erreur lors du tamponnage.',
+        isError: true,
+      });
+    }
+  };
+
+  const handleRedeemLoyalty = () => {
+    if (!loyaltyScanResult?.card) return;
+    try {
+      const updated = redeemLoyaltyReward(activeCompany.id, loyaltyScanResult.card.id);
+      setLoyaltyScanResult({
+        card: updated,
+        rewardAvailable: false,
+        message: `🎁 Récompense validée pour ${updated.customerName} ! La carte repart à 0 tampon.`,
+      });
+      logAuditEvent(
+        'POS_SALE_COMPLETED',
+        'Fidélité POS',
+        `Récompense fidélité validée en caisse pour ${updated.customerName} par ${user?.name}.`
+      );
+    } catch (err: any) {
+      setLoyaltyScanResult({ message: err.message, isError: true });
+    }
+  };
 
   // Historique des ventes du jour (isolé par entreprise)
   const [dailyReceipts, setDailyReceipts] = useState<CompletedPosReceipt[]>([
@@ -167,13 +241,17 @@ export const SectorPosTerminal: React.FC = () => {
   // Commandes / RDV / Tables en cours pour l'entreprise active
   const [activeOrders, setActiveOrders] = useState<SectorActiveOrderOrAppointment[]>(INITIAL_SECTOR_ACTIVE_ORDERS);
 
-  // Articles du catalogue filtrés pour l'entreprise active (ou secteur)
-  const companyCatalog = useMemo(() => {
-    const items = SECTOR_CATALOG_ITEMS.filter(
-      (item) => item.companyId === activeCompany.id || item.sector === activeCompany.businessSector
-    );
-    return items.length > 0 ? items : SECTOR_CATALOG_ITEMS.filter((i) => i.companyId === 1);
-  }, [activeCompany]);
+  // Articles du catalogue gérés par l'Administrateur (avec photos, prix, descriptifs, durées)
+  const [companyCatalog, setCompanyCatalog] = useState<ManagedCatalogItem[]>(() =>
+    getCompanyCatalog(activeCompany.id, activeCompany.businessSector)
+  );
+
+  useEffect(() => {
+    const refresh = () =>
+      setCompanyCatalog(getCompanyCatalog(activeCompany.id, activeCompany.businessSector));
+    refresh();
+    return subscribeToCatalogUpdates(refresh);
+  }, [activeCompany.id, activeCompany.businessSector]);
 
   const categories = useMemo(() => {
     const cats = Array.from(new Set(companyCatalog.map((i) => i.category)));
@@ -295,7 +373,7 @@ export const SectorPosTerminal: React.FC = () => {
     const timeStr = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     const payRef = `${paymentMethod}-${Math.floor(100000 + Math.random() * 900000)}`;
 
-    // 1. Génération et transmission automatique de l'écriture comptable (en FC) + Reçu justificatif vers l'espace Comptable
+    // 1. Génération et transmission automatique de l'écriture comptable (en CDF) + Reçu justificatif vers l'espace Comptable
     const createdAccountingEntry = createAccountingEntryFromPosReceipt({
       receiptId,
       timestamp: timeStr,
@@ -363,7 +441,7 @@ export const SectorPosTerminal: React.FC = () => {
     logAuditEvent(
       'POS_SALE_COMPLETED',
       'Ventes POS & Caisse → Comptabilité',
-      `Encaissement ${receiptId} de $${totalUsd.toFixed(2)} (${totalCdf.toLocaleString('fr-FR')} FC) transmis au Comptable sous l'écriture ${createdAccountingEntry.entryNumber} avec reçu justificatif joint (Validation auto programmée à 00h00).`
+      `Encaissement ${receiptId} de $${totalUsd.toFixed(2)} (${totalCdf.toLocaleString('fr-FR')} CDF) transmis au Comptable sous l'écriture ${createdAccountingEntry.entryNumber} avec reçu justificatif joint (Validation auto programmée à 00h00).`
     );
   };
 
@@ -436,7 +514,7 @@ export const SectorPosTerminal: React.FC = () => {
             Opérateur actif : <strong>{user?.name}</strong> (Rôle :{' '}
             <span className="underline font-bold">{user?.role}</span>) • Devise Caisse :{' '}
             <strong>Dollar Américain ($ USD)</strong> • Taux BCC Live :{' '}
-            <strong className="text-emerald-200">1 $ = {bccRate.toLocaleString('fr-FR')} FC</strong>
+            <strong className="text-emerald-200">1 $ = {bccRate.toLocaleString('fr-FR')} CDF</strong>
           </p>
         </div>
 
@@ -481,6 +559,17 @@ export const SectorPosTerminal: React.FC = () => {
           >
             <History className="w-3.5 h-3.5" />
             <span>Journal de Caisse ({dailyReceipts.length})</span>
+          </button>
+          <button
+            onClick={() => {
+              setLoyaltyScanResult(null);
+              setShowLoyaltyScanner(true);
+            }}
+            className="px-3.5 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm border border-emerald-400/40"
+            title="Scanner la carte de fidélité digitale d'un client (QR ou téléphone +243)"
+          >
+            <QrCode className="w-3.5 h-3.5" />
+            <span>Scanner carte fidélité</span>
           </button>
           <button
             onClick={() => navigate('/vendeur/depenses')}
@@ -544,6 +633,15 @@ export const SectorPosTerminal: React.FC = () => {
                   className="border border-slate-200/90 hover:border-blue-400 rounded-2xl p-3.5 flex flex-col justify-between bg-slate-50/40 hover:bg-white transition group shadow-2xs"
                 >
                   <div className="space-y-2">
+                    {item.imageUrl && (
+                      <div className="h-28 w-full rounded-xl bg-white border border-slate-200/70 flex items-center justify-center overflow-hidden">
+                        <img
+                          src={item.imageUrl}
+                          alt={item.name}
+                          className="max-h-24 w-auto object-contain p-1"
+                        />
+                      </div>
+                    )}
                     <div className="flex items-start justify-between gap-2">
                       <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-200/70 text-slate-700">
                         {item.sku}
@@ -802,13 +900,13 @@ export const SectorPosTerminal: React.FC = () => {
                 <div>
                   <span className="block">NET À PAYER (USD)</span>
                   <span className="block text-[10px] font-bold text-blue-700">
-                    Écriture Comptable BCC (1 $ = {bccRate.toLocaleString('fr-FR')} FC)
+                    Écriture Comptable BCC (1 $ = {bccRate.toLocaleString('fr-FR')} CDF)
                   </span>
                 </div>
                 <div className="text-right">
                   <span className="text-xl text-emerald-700 block">${totalUsd.toFixed(2)}</span>
                   <span className="text-xs font-extrabold text-blue-700">
-                    {Math.round(totalUsd * bccRate).toLocaleString('fr-FR')} FC
+                    {Math.round(totalUsd * bccRate).toLocaleString('fr-FR')} CDF
                   </span>
                 </div>
               </div>
@@ -1016,7 +1114,7 @@ export const SectorPosTerminal: React.FC = () => {
                   <th className="py-3 px-3">Client / Table</th>
                   <th className="py-3 px-3">Opérateur (Rôle)</th>
                   <th className="py-3 px-3">Mode de Règlement</th>
-                  <th className="py-3 px-3 text-right">Montant USD (FC)</th>
+                  <th className="py-3 px-3 text-right">Montant USD (CDF)</th>
                   <th className="py-3 px-3">Liaison Comptable</th>
                   <th className="py-3 px-3 text-right">Action</th>
                 </tr>
@@ -1049,7 +1147,7 @@ export const SectorPosTerminal: React.FC = () => {
                           ${rec.totalUsd.toFixed(2)}
                         </span>
                         <span className="text-[10px] font-bold text-slate-500">
-                          {cdfVal.toLocaleString('fr-FR')} FC
+                          {cdfVal.toLocaleString('fr-FR')} CDF
                         </span>
                       </td>
                       <td className="py-3 px-3">
@@ -1161,13 +1259,13 @@ export const SectorPosTerminal: React.FC = () => {
                 <span>${printedReceipt.totalUsd.toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-xs font-extrabold text-blue-700">
-                <span>CONTRE-VALEUR COMPTABLE (FC) :</span>
+                <span>CONTRE-VALEUR COMPTABLE (CDF) :</span>
                 <span>
                   {(
                     printedReceipt.totalCdf ||
                     Math.round(printedReceipt.totalUsd * getStoredBccExchangeRate())
                   ).toLocaleString('fr-FR')}{' '}
-                  FC
+                  CDF
                 </span>
               </div>
               <div className="flex justify-between text-[11px] text-slate-600 pt-1">
@@ -1201,6 +1299,24 @@ export const SectorPosTerminal: React.FC = () => {
               </p>
             </div>
 
+            {/* QR Code d'inscription Fidélité imprimable sur le reçu 80mm */}
+            <div className="pt-2 border-t border-dashed border-slate-300 text-center space-y-1">
+              <p className="text-[10px] font-bold text-slate-700 uppercase">
+                🎁 Carte Fidélité Digitale — Scannez ce QR Code
+              </p>
+              <img
+                src={generateQrSvgDataUrl(
+                  `${window.location.origin}/fidelite/${activeCompany.slug}`,
+                  '#0f172a'
+                )}
+                alt="QR Fidélité"
+                className="w-20 h-20 mx-auto"
+              />
+              <p className="text-[9px] text-slate-500">
+                {getLoyaltyProgram(activeCompany.id).rewardTitle}
+              </p>
+            </div>
+
             <p className="text-[11px] text-center text-slate-500 italic">
               {printedReceipt.receiptFooter}
             </p>
@@ -1220,6 +1336,81 @@ export const SectorPosTerminal: React.FC = () => {
                 Fermer
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL SCANNER CARTE FIDÉLITÉ EN CAISSE POS */}
+      {showLoyaltyScanner && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <QrCode className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">
+                    Scanner Carte Fidélité
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    QR Code signé ou saisie du numéro WhatsApp (+243)
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowLoyaltyScanner(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleLoyaltyStampSubmit} className="space-y-3 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">
+                  Code QR scanné ou Numéro WhatsApp client
+                </label>
+                <input
+                  type="text"
+                  autoFocus
+                  value={loyaltyScanInput}
+                  onChange={(e) => setLoyaltyScanInput(e.target.value)}
+                  placeholder="Ex: +243 81 555 0101 ou MONXY-CARD:..."
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5"
+              >
+                <Gift className="w-4 h-4" />
+                <span>Valider +1 Tampon</span>
+              </button>
+            </form>
+
+            {loyaltyScanResult && (
+              <div
+                className={`p-3.5 rounded-2xl text-xs font-semibold space-y-2.5 ${
+                  loyaltyScanResult.isError
+                    ? 'bg-rose-50 border border-rose-200 text-rose-800'
+                    : 'bg-emerald-50 border border-emerald-200 text-emerald-900'
+                }`}
+              >
+                <p>{loyaltyScanResult.message}</p>
+                {loyaltyScanResult.rewardAvailable && loyaltyScanResult.card && (
+                  <button
+                    type="button"
+                    onClick={handleRedeemLoyalty}
+                    className="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs"
+                  >
+                    🎁 Valider la Récompense & Remettre la carte à 0
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}

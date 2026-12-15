@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   Search,
   Bell,
@@ -25,8 +25,15 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useAuth, getBaseAllowedSpacesForRole } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { WorkspaceSpaceId, UserRole } from '../types';
+import {
+  PresenceMember,
+  clearUserPresence,
+  getCompanyPresenceList,
+  registerUserPresence,
+  subscribeToPresence,
+} from '../utils/presenceTracker';
 import {
   DEFAULT_BCC_EXCHANGE_RATE,
   getStoredBccExchangeRate,
@@ -131,8 +138,43 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
   const [showAiModal, setShowAiModal] = useState(false);
   const [showSpaceDropdown, setShowSpaceDropdown] = useState(false);
   const [showBccMenu, setShowBccMenu] = useState(false);
+  const [showPresenceMenu, setShowPresenceMenu] = useState(false);
 
-  // Taux de change en temps réel de la Banque Centrale du Congo (BCC) : 1 USD = 2 261 FC
+  const location = useLocation();
+  const companyDomain = activeCompany.email?.split('@')[1] || 'monxy.cd';
+
+  const [presenceMembers, setPresenceMembers] = useState<PresenceMember[]>(() =>
+    getCompanyPresenceList(activeCompany.id, companyDomain, user, location.pathname)
+  );
+
+  // Enregistrement de la présence en temps réel (heartbeat toutes les 15s + synchro inter-onglets)
+  useEffect(() => {
+    const refresh = () => {
+      setPresenceMembers(
+        getCompanyPresenceList(activeCompany.id, companyDomain, user, location.pathname)
+      );
+    };
+
+    if (user) {
+      registerUserPresence(activeCompany.id, user, location.pathname);
+    }
+    refresh();
+
+    const interval = window.setInterval(() => {
+      if (user) registerUserPresence(activeCompany.id, user, location.pathname);
+      refresh();
+    }, 15000);
+
+    const unsubPresence = subscribeToPresence(refresh);
+    return () => {
+      window.clearInterval(interval);
+      unsubPresence();
+    };
+  }, [activeCompany.id, companyDomain, user, location.pathname]);
+
+  const onlineMembers = presenceMembers.filter((m) => m.isOnline);
+
+  // Taux de change en temps réel de la Banque Centrale du Congo (BCC) : 1 USD = 2 261 CDF
   const [bccRate, setBccRate] = useState<number>(getStoredBccExchangeRate);
   const [bccMeta, setBccMeta] = useState<BccRateMetadata>(getStoredBccRateMetadata);
   const [customBccInput, setCustomBccInput] = useState<string>(String(getStoredBccExchangeRate()));
@@ -203,11 +245,13 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
             onClick={() => handleSpaceChange(visibleSpaces[0]?.id || 'ventes-pos')}
           >
             {activeBranding.logoUrl ? (
-              <img
-                src={activeBranding.logoUrl}
-                alt={activeBranding.workspaceName}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-slate-200 shadow-2xs"
-              />
+              <div className="h-9 sm:h-10 max-w-[140px] px-1.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs flex items-center justify-center overflow-hidden shrink-0">
+                <img
+                  src={activeBranding.logoUrl}
+                  alt={activeBranding.workspaceName}
+                  className="max-h-8 sm:max-h-9 max-w-[128px] w-auto h-auto object-contain"
+                />
+              </div>
             ) : (
               <div
                 className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-white font-extrabold text-sm sm:text-base shadow-sm tracking-tighter shrink-0"
@@ -251,7 +295,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
             </div>
           )}
 
-          {/* Badge Taux de Change BCC en Temps Réel (1 USD = 2 261 FC) */}
+          {/* Badge Taux de Change BCC en Temps Réel (1 USD = 2 261 CDF) */}
           <div className="relative">
             <button
               type="button"
@@ -262,7 +306,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
               <Coins className="w-3.5 h-3.5 text-blue-600" />
               <span>
-                BCC Live : 1 $ = {bccRate.toLocaleString('fr-FR')} FC
+                BCC Live : 1 $ = {bccRate.toLocaleString('fr-FR')} CDF
               </span>
               {bccMeta.rate !== bccMeta.previousRate && (
                 <span
@@ -273,8 +317,8 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
                   }`}
                 >
                   {bccMeta.rate > bccMeta.previousRate
-                    ? `+${bccMeta.rate - bccMeta.previousRate} FC`
-                    : `${bccMeta.rate - bccMeta.previousRate} FC`}
+                    ? `+${bccMeta.rate - bccMeta.previousRate} CDF`
+                    : `${bccMeta.rate - bccMeta.previousRate} CDF`}
                 </span>
               )}
               <ChevronDown className="w-3 h-3 text-blue-500" />
@@ -313,14 +357,14 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
                   </div>
                   <div className="flex items-baseline justify-between pt-0.5">
                     <span className="text-lg font-black text-emerald-300">
-                      1 USD ($) = {bccRate.toLocaleString('fr-FR')} FC
+                      1 USD ($) = {bccRate.toLocaleString('fr-FR')} CDF
                     </span>
                     <span className="text-[10px] text-slate-300">
-                      Préc. : {bccMeta.previousRate.toLocaleString('fr-FR')} FC
+                      Préc. : {bccMeta.previousRate.toLocaleString('fr-FR')} CDF
                     </span>
                   </div>
                   <p className="text-[10px] text-slate-300 leading-relaxed pt-1">
-                    Dès que la Banque Centrale du Congo ajuste son taux, toute la plateforme SaaS (Caisse POS, Écritures en FC, États Financiers) se met à jour instantanément.
+                    Dès que la Banque Centrale du Congo ajuste son taux, toute la plateforme SaaS (Caisse POS, Écritures en CDF, États Financiers) se met à jour instantanément.
                   </p>
                 </div>
 
@@ -336,7 +380,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
                       className="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-extrabold text-[11px] flex items-center justify-center gap-1 transition"
                     >
                       <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>Hausse BCC (+15 FC)</span>
+                      <span>Hausse BCC (+15 CDF)</span>
                     </button>
                     <button
                       type="button"
@@ -344,12 +388,12 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
                       className="px-2.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 font-extrabold text-[11px] flex items-center justify-center gap-1 transition"
                     >
                       <TrendingUp className="w-3.5 h-3.5 text-blue-600" />
-                      <span>Hausse BCC (+50 FC)</span>
+                      <span>Hausse BCC (+50 CDF)</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Saisie manuelle ou réinitialisation au taux BCC officiel 2 261 FC */}
+                {/* Saisie manuelle ou réinitialisation au taux BCC officiel 2 261 CDF */}
                 <div className="pt-2 border-t border-slate-100 space-y-2">
                   <div className="flex items-center gap-1.5">
                     <input
@@ -383,7 +427,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
                   >
                     <RefreshCw className="w-3 h-3" />
                     <span>
-                      Rétablir le Taux Officiel BCC Actuel (1 $ = {DEFAULT_BCC_EXCHANGE_RATE.toLocaleString('fr-FR')} FC)
+                      Rétablir le Taux Officiel BCC Actuel (1 $ = {DEFAULT_BCC_EXCHANGE_RATE.toLocaleString('fr-FR')} CDF)
                     </span>
                   </button>
                 </div>
@@ -391,14 +435,106 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
             )}
           </div>
 
-          {/* Bouton IA Conversationnelle */}
+          {/* Indicateur de Présence Équipe en Temps Réel */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowPresenceMenu(!showPresenceMenu)}
+              className="flex items-center gap-2 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100/80 text-emerald-900 border border-emerald-200 rounded-xl text-xs font-bold transition"
+              title="Voir les membres actuellement connectés sur votre entreprise"
+            >
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+              </span>
+              <div className="hidden sm:flex -space-x-1.5">
+                {onlineMembers.slice(0, 3).map((m) => (
+                  <span
+                    key={m.id}
+                    className="w-5 h-5 rounded-full bg-slate-800 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white"
+                  >
+                    {m.initials}
+                  </span>
+                ))}
+              </div>
+              <span className="whitespace-nowrap">{onlineMembers.length} en ligne</span>
+            </button>
+
+            {showPresenceMenu && (
+              <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 p-3 z-50 text-xs space-y-2.5">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                  <div>
+                    <p className="font-extrabold text-slate-900">Présence en temps réel</p>
+                    <p className="text-[10px] text-slate-500">
+                      {activeCompany.tradeName} • {onlineMembers.length}/{presenceMembers.length} connecté(s)
+                    </p>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                    En direct
+                  </span>
+                </div>
+
+                <div className="space-y-1.5 max-h-64 overflow-y-auto">
+                  {presenceMembers.map((m) => (
+                    <div
+                      key={m.id}
+                      className="flex items-center justify-between gap-2.5 p-2 rounded-xl hover:bg-slate-50 transition"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="relative shrink-0">
+                          <div
+                            className={`w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold ${
+                              m.isOnline
+                                ? 'bg-slate-900 text-white'
+                                : 'bg-slate-200 text-slate-500'
+                            }`}
+                          >
+                            {m.initials}
+                          </div>
+                          <span
+                            className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white ${
+                              m.isOnline ? 'bg-emerald-500' : 'bg-slate-300'
+                            }`}
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-bold text-slate-900 truncate">
+                            {m.name}{' '}
+                            {m.isCurrentUser && (
+                              <span className="text-[10px] font-semibold text-emerald-600">(Vous)</span>
+                            )}
+                          </p>
+                          <p className="text-[10px] text-slate-500 truncate">
+                            {m.roleLabel} • {m.isOnline ? m.currentModule : m.lastSeenLabel}
+                          </p>
+                        </div>
+                      </div>
+
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                          m.isOnline
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-slate-100 text-slate-400'
+                        }`}
+                      >
+                        {m.isOnline ? 'En ligne' : 'Hors ligne'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Bouton IA Conversationnelle : Mon comptable */}
           <button
             onClick={() => navigate('/assistant-ia')}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-2xs transition"
-            title="Ouvrir l'Assistant IA Conversationnel & Vocal (PDF, Word, Excel)"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-white rounded-xl text-xs font-bold shadow-2xs hover:opacity-95 transition"
+            style={{ backgroundColor: activeBranding.buttonColor || activeBranding.primaryColor }}
+            title="Ouvrir Mon comptable (IA Conversationnelle & Vocale — PDF, Word, Excel)"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Assistant IA</span>
+            <span className="hidden md:inline">Mon comptable</span>
           </button>
 
           {/* Menu Profil & Switcher de Rôles / Entreprises */}
@@ -450,6 +586,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarOpen =
                   <button
                     onClick={async () => {
                       setShowUserMenu(false);
+                      if (user) clearUserPresence(activeCompany.id, user.id);
                       await logout();
                       navigate('/login');
                     }}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   Download,
   TrendingUp,
@@ -28,11 +28,11 @@ export const FinancialStatements: React.FC = () => {
     return unsubscribe;
   }, []);
 
-  const formatFc = (val: number) => `${Math.round(val).toLocaleString('fr-FR')} FC`;
+  const formatFc = (val: number) => `${Math.round(val).toLocaleString('fr-FR')} CDF`;
   const formatUsdEq = (val: number) =>
     `≈ ${(val / bccRate).toLocaleString('fr-FR', { maximumFractionDigits: 0 })} $`;
 
-  // ================= BILAN EN FRANC CONGOLAIS (FC / CDF) =================
+  // ================= BILAN EN FRANC CONGOLAIS (CDF) =================
   // Actif Immobilisé (Classe 2)
   const immobilisations = accounts
     .filter((a) => a.accountClass === 2)
@@ -54,9 +54,9 @@ export const FinancialStatements: React.FC = () => {
 
   const totalActif = immobilisations + actifCirculant + tresorerieActif;
 
-  // Capitaux Propres (Classe 1 : 101, 111) en Franc Congolais au taux BCC (2 261 FC / $)
-  const capitalSocial = 226100000; // 100 000 $ * 2 261 FC
-  const reserves = 33915000; // 15 000 $ * 2 261 FC
+  // Capitaux Propres (Classe 1 : 101, 111) en Franc Congolais au taux BCC (2 261 CDF / $)
+  const capitalSocial = 226100000; // 100 000 $ * 2 261 CDF
+  const reserves = 33915000; // 15 000 $ * 2 261 CDF
 
   // Dettes Financières (Emprunts 162)
   const emprunts = accounts
@@ -126,14 +126,14 @@ export const FinancialStatements: React.FC = () => {
               États Financiers Réglementaires DGI RDC
             </span>
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 uppercase tracking-wider">
-              Monnaie Nationale : Franc Congolais (FC / CDF)
+              Monnaie Nationale : Franc Congolais (CDF)
             </span>
           </div>
           <h1 className="text-2xl font-black text-slate-900 mt-1">
-            Bilan Comptable & Compte de Résultat (en FC)
+            Bilan Comptable & Compte de Résultat (en CDF)
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            États de synthèse officiels établis en Franc Congolais (FC) conformément au droit comptable OHADA en vigueur en RDC.
+            États de synthèse officiels établis en Franc Congolais (CDF) conformément au droit comptable OHADA en vigueur en RDC.
           </p>
         </div>
 
@@ -143,7 +143,7 @@ export const FinancialStatements: React.FC = () => {
             className="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-2 transition-colors"
           >
             <Download className="w-4 h-4" />
-            <span>Télécharger Liasse Fiscale DGI (FC)</span>
+            <span>Télécharger Liasse Fiscale DGI (CDF)</span>
           </button>
         </div>
       </div>
@@ -159,7 +159,7 @@ export const FinancialStatements: React.FC = () => {
           }`}
         >
           <Scale className="w-4 h-4" />
-          <span>Bilan Actif / Passif (FC)</span>
+          <span>Bilan Actif / Passif (CDF)</span>
         </button>
 
         <button
@@ -171,7 +171,7 @@ export const FinancialStatements: React.FC = () => {
           }`}
         >
           <TrendingUp className="w-4 h-4" />
-          <span>Compte de Résultat (FC)</span>
+          <span>Compte de Résultat (CDF)</span>
         </button>
 
         <button
@@ -195,7 +195,7 @@ export const FinancialStatements: React.FC = () => {
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
               <span>
-                <strong>Équilibre Fondamental du Bilan (SYSCOHADA RDC) :</strong> Total Actif (FC) = Total Passif (FC)
+                <strong>Équilibre Fondamental du Bilan (SYSCOHADA RDC) :</strong> Total Actif (CDF) = Total Passif (CDF)
               </span>
             </div>
             <span className="font-black text-sm">
@@ -207,7 +207,7 @@ export const FinancialStatements: React.FC = () => {
             {/* COLONNE GAUCHE : ACTIF */}
             <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-5">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 className="font-extrabold text-base text-slate-900">ACTIF (en FC)</h3>
+                <h3 className="font-extrabold text-base text-slate-900">ACTIF (en CDF)</h3>
                 <span className="text-xs text-slate-400 font-bold">Emplois des capitaux</span>
               </div>
 
@@ -218,15 +218,15 @@ export const FinancialStatements: React.FC = () => {
                 </span>
                 <div className="flex justify-between py-1.5 border-b border-slate-50 text-slate-700">
                   <span>Logiciels & Frais de développement (211)</span>
-                  <span className="font-bold text-slate-900">40 698 000 FC</span>
+                  <span className="font-bold text-slate-900">40 698 000 CDF</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-slate-50 text-slate-700">
                   <span>Matériel POS Taixun & Équipements (241/244)</span>
-                  <span className="font-bold text-slate-900">54 942 300 FC</span>
+                  <span className="font-bold text-slate-900">54 942 300 CDF</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-slate-50 text-slate-700">
                   <span>Amortissements cumulés (284)</span>
-                  <span className="font-bold text-rose-600">-9 496 200 FC</span>
+                  <span className="font-bold text-rose-600">-9 496 200 CDF</span>
                 </div>
                 <div className="flex justify-between font-black text-slate-900 pt-1">
                   <span>Total Actif Immobilisé Net :</span>
@@ -260,15 +260,15 @@ export const FinancialStatements: React.FC = () => {
                 </span>
                 <div className="flex justify-between py-1.5 border-b border-slate-50 text-slate-700">
                   <span>Banque Rawbank & EquityBCDC (521)</span>
-                  <span className="font-bold text-slate-900">130 685 800 FC</span>
+                  <span className="font-bold text-slate-900">130 685 800 CDF</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-slate-50 text-slate-700">
                   <span>Comptes Marchands Mobile Money (M-Pesa, Orange, Airtel, Illico)</span>
-                  <span className="font-bold text-slate-900">63 194 950 FC</span>
+                  <span className="font-bold text-slate-900">63 194 950 CDF</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-slate-50 text-slate-700">
                   <span>Caisse centrale espèces (571)</span>
-                  <span className="font-bold text-slate-900">20 145 510 FC</span>
+                  <span className="font-bold text-slate-900">20 145 510 CDF</span>
                 </div>
                 <div className="flex justify-between font-black text-slate-900 pt-1">
                   <span>Total Trésorerie Actif :</span>
@@ -278,7 +278,7 @@ export const FinancialStatements: React.FC = () => {
 
               {/* TOTAL ACTIF */}
               <div className="p-4 bg-blue-50 rounded-2xl flex justify-between items-center text-sm font-black text-blue-900">
-                <span>TOTAL GÉNÉRAL ACTIF (FC) :</span>
+                <span>TOTAL GÉNÉRAL ACTIF (CDF) :</span>
                 <div className="text-right">
                   <span className="text-base block">{formatFc(totalActif)}</span>
                   <span className="text-[11px] font-bold text-blue-600">{formatUsdEq(totalActif)}</span>
@@ -289,7 +289,7 @@ export const FinancialStatements: React.FC = () => {
             {/* COLONNE DROITE : PASSIF */}
             <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-5">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 className="font-extrabold text-base text-slate-900">PASSIF (en FC)</h3>
+                <h3 className="font-extrabold text-base text-slate-900">PASSIF (en CDF)</h3>
                 <span className="text-xs text-slate-400 font-bold">Origine des ressources</span>
               </div>
 
@@ -348,7 +348,7 @@ export const FinancialStatements: React.FC = () => {
 
               {/* TOTAL PASSIF */}
               <div className="p-4 bg-purple-50 rounded-2xl flex justify-between items-center text-sm font-black text-purple-900">
-                <span>TOTAL GÉNÉRAL PASSIF (FC) :</span>
+                <span>TOTAL GÉNÉRAL PASSIF (CDF) :</span>
                 <div className="text-right">
                   <span className="text-base block">{formatFc(totalPassif)}</span>
                   <span className="text-[11px] font-bold text-purple-600">{formatUsdEq(totalPassif)}</span>
@@ -365,14 +365,14 @@ export const FinancialStatements: React.FC = () => {
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
               <h3 className="font-extrabold text-base text-slate-900">
-                Compte de Résultat de l'Exercice (en Franc Congolais - FC)
+                Compte de Résultat de l'Exercice (en Franc Congolais - CDF)
               </h3>
               <p className="text-xs text-slate-400">
                 Période du 01/01/2026 au 31/12/2026 (Normes SYSCOHADA Révisé RDC)
               </p>
             </div>
             <span className="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 font-black text-xs">
-              Résultat Bénéficiaire en FC
+              Résultat Bénéficiaire en CDF
             </span>
           </div>
 
@@ -380,7 +380,7 @@ export const FinancialStatements: React.FC = () => {
             {/* CHARGES */}
             <div className="space-y-4">
               <span className="text-xs font-black uppercase text-rose-600 block pb-2 border-b border-rose-100">
-                CHARGES D'EXPLOITATION (Classe 6 - en FC)
+                CHARGES D'EXPLOITATION (Classe 6 - en CDF)
               </span>
 
               <div className="space-y-2">
@@ -415,7 +415,7 @@ export const FinancialStatements: React.FC = () => {
                 </div>
 
                 <div className="p-3 bg-rose-50 rounded-xl flex justify-between font-black text-rose-900">
-                  <span>Total Charges d'Exploitation (FC) :</span>
+                  <span>Total Charges d'Exploitation (CDF) :</span>
                   <span>{formatFc(totalChargesExploitation)}</span>
                 </div>
               </div>
@@ -424,7 +424,7 @@ export const FinancialStatements: React.FC = () => {
             {/* PRODUITS */}
             <div className="space-y-4">
               <span className="text-xs font-black uppercase text-emerald-600 block pb-2 border-b border-emerald-100">
-                PRODUITS D'EXPLOITATION (Classe 7 - en FC)
+                PRODUITS D'EXPLOITATION (Classe 7 - en CDF)
               </span>
 
               <div className="space-y-2">
@@ -439,7 +439,7 @@ export const FinancialStatements: React.FC = () => {
                 </div>
 
                 <div className="p-3 bg-emerald-50 rounded-xl flex justify-between font-black text-emerald-900">
-                  <span>Total Produits d'Exploitation (FC) :</span>
+                  <span>Total Produits d'Exploitation (CDF) :</span>
                   <span>{formatFc(totalProduitsExploitation)}</span>
                 </div>
               </div>
@@ -469,29 +469,29 @@ export const FinancialStatements: React.FC = () => {
         <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-4 text-xs">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <h3 className="font-extrabold text-base text-slate-900">
-              Tableau des Flux de Trésorerie (TFT en Franc Congolais - FC)
+              Tableau des Flux de Trésorerie (TFT en Franc Congolais - CDF)
             </h3>
-            <span className="text-xs text-slate-400 font-bold">Variations de liquidités en FC</span>
+            <span className="text-xs text-slate-400 font-bold">Variations de liquidités en CDF</span>
           </div>
 
           <div className="space-y-3">
             <div className="p-3 bg-slate-50 rounded-xl flex justify-between font-bold text-slate-800">
               <span>Trésorerie nette en début d'exercice (01/01/2026) :</span>
-              <span>96 092 500 FC</span>
+              <span>96 092 500 CDF</span>
             </div>
 
             <div className="p-3 bg-emerald-50 rounded-xl flex justify-between font-bold text-emerald-900">
               <span>Flux net de trésorerie lié aux opérations d'exploitation :</span>
-              <span>+132 630 260 FC</span>
+              <span>+132 630 260 CDF</span>
             </div>
 
             <div className="p-3 bg-rose-50 rounded-xl flex justify-between font-bold text-rose-900">
               <span>Flux net lié aux investissements matériels (Terminaux démo) :</span>
-              <span>-14 696 500 FC</span>
+              <span>-14 696 500 CDF</span>
             </div>
 
             <div className="p-4 bg-purple-50 rounded-2xl flex justify-between items-center text-sm font-black text-purple-900">
-              <span>Trésorerie nette disponible en fin de période (en FC) :</span>
+              <span>Trésorerie nette disponible en fin de période (en CDF) :</span>
               <span>{formatFc(tresorerieActif)} ({formatUsdEq(tresorerieActif)})</span>
             </div>
           </div>

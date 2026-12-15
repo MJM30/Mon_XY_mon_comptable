@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   ShieldCheck,
   Users,
@@ -44,7 +44,7 @@ const COMPANY_STAFF_MEMBERS: CompanyStaffMember[] = [
     email: 'compta@monxy.cd',
     role: 'ACCOUNTANT',
     roleLabel: '2. Comptable SYSCOHADA',
-    defaultWorkspaceLabel: 'Exclusivement : Extension Financière (Comptabilité Générale en FC, Financière & Analytique)',
+    defaultWorkspaceLabel: 'Exclusivement : Extension Financière (Comptabilité Générale en CDF, Financière & Analytique)',
     isActive: true,
   },
   {

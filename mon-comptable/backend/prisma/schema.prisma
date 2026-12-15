@@ -1357,3 +1357,110 @@ model BusinessConfiguration {
   @@map("business_configurations")
 }
 
+
+// ============================================================================
+// MODULE FIDÉLITÉ DIGITALE & RELANCE WHATSAPP (ISOLATION MULTI-TENANT)
+// ============================================================================
+
+model LoyaltyProgram {
+  id                      Int      @id @default(autoincrement())
+  companyId               Int      @unique @map("company_id")
+  isActive                Boolean  @default(true) @map("is_active")
+  stampsRequired          Int      @default(10) @map("stamps_required")
+  rewardTitle             String   @default("10e prestation ou article offert") @map("reward_title")
+  rewardDescription       String   @default("Valable sur votre prochaine visite en boutique.") @map("reward_description")
+  attributionMode         String   @default("PER_VISIT") @map("attribution_mode")
+  amountPerStampUsd       Float    @default(10) @map("amount_per_stamp_usd")
+  antiDuplicateMinutes    Int      @default(60) @map("anti_duplicate_minutes")
+  inactivityDays          Int      @default(14) @map("inactivity_days")
+  reminderIntervalDays    Int      @default(14) @map("reminder_interval_days")
+  maxConsecutiveReminders Int      @default(3) @map("max_consecutive_reminders")
+  welcomeMessageTpl       String   @map("welcome_message_tpl")
+  stampMessageTpl         String   @map("stamp_message_tpl")
+  rewardMessageTpl        String   @map("reward_message_tpl")
+  inactivityMessageTpl    String   @map("inactivity_message_tpl")
+  consentText             String   @map("consent_text")
+  createdAt               DateTime @default(now()) @map("created_at")
+  updatedAt               DateTime @updatedAt @map("updated_at")
+
+  @@index([companyId])
+  @@map("loyalty_programs")
+}
+
+model LoyaltyCard {
+  id                       Int            @id @default(autoincrement())
+  companyId                Int            @map("company_id")
+  clientId                 Int?           @map("client_id")
+  customerName             String         @map("customer_name")
+  phoneE164                String         @map("phone_e164")
+  cardToken                String         @unique @map("card_token")
+  qrSignature              String         @map("qr_signature")
+  currentStamps            Int            @default(0) @map("current_stamps")
+  totalStamps              Int            @default(0) @map("total_stamps")
+  totalVisits              Int            @default(0) @map("total_visits")
+  rewardsEarned            Int            @default(0) @map("rewards_earned")
+  rewardsRedeemed          Int            @default(0) @map("rewards_redeemed")
+  lastVisitAt              DateTime?      @map("last_visit_at")
+  lastStampAt              DateTime?      @map("last_stamp_at")
+  lastReminderAt           DateTime?      @map("last_reminder_at")
+  consecutiveRemindersSent Int            @default(0) @map("consecutive_reminders_sent")
+  consentAccepted          Boolean        @default(true) @map("consent_accepted")
+  consentAt                DateTime       @default(now()) @map("consent_at")
+  consentIp                String?        @map("consent_ip")
+  consentText              String         @map("consent_text")
+  optedOut                 Boolean        @default(false) @map("opted_out")
+  optedOutAt               DateTime?      @map("opted_out_at")
+  createdAt                DateTime       @default(now()) @map("created_at")
+  updatedAt                DateTime       @updatedAt @map("updated_at")
+  stamps                   LoyaltyStamp[]
+
+  @@unique([companyId, phoneE164])
+  @@index([companyId])
+  @@index([companyId, lastVisitAt])
+  @@index([companyId, optedOut])
+  @@map("loyalty_cards")
+}
+
+model LoyaltyStamp {
+  id            Int         @id @default(autoincrement())
+  companyId     Int         @map("company_id")
+  cardId        Int         @map("card_id")
+  card          LoyaltyCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  eventType     String      @default("STAMP") @map("event_type")
+  stampsDelta   Int         @default(1) @map("stamps_delta")
+  posSaleRef    String?     @map("pos_sale_ref")
+  saleAmountUsd Float?      @map("sale_amount_usd")
+  saleAmountCdf Float?      @map("sale_amount_cdf")
+  operatorId    Int?        @map("operator_id")
+  operatorName  String?     @map("operator_name")
+  notes         String?
+  createdAt     DateTime    @default(now()) @map("created_at")
+
+  @@index([companyId])
+  @@index([cardId])
+  @@index([companyId, createdAt])
+  @@map("loyalty_stamps")
+}
+
+model WhatsAppMessage {
+  id                Int       @id @default(autoincrement())
+  companyId         Int       @map("company_id")
+  cardId            Int?      @map("card_id")
+  phoneE164         String    @map("phone_e164")
+  messageType       String    @map("message_type")
+  templateName      String    @map("template_name")
+  bodyPreview       String    @map("body_preview")
+  idempotencyKey    String    @unique @map("idempotency_key")
+  provider          String    @default("dev")
+  providerMessageId String?   @map("provider_message_id")
+  status            String    @default("PENDING")
+  attempts          Int       @default(0)
+  lastError         String?   @map("last_error")
+  sentAt            DateTime? @map("sent_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  @@index([companyId])
+  @@index([companyId, status])
+  @@index([cardId])
+  @@map("whatsapp_messages")
+}

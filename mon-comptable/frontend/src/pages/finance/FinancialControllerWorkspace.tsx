@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   ShieldCheck,
   FileSearch,
@@ -319,7 +319,7 @@ export const FinancialControllerWorkspace: React.FC = () => {
                 className="p-3.5 rounded-xl border border-slate-200 hover:border-purple-400 bg-slate-50/50 text-left transition"
               >
                 <p className="text-xs font-extrabold text-slate-900">Bilan & Compte de Résultat</p>
-                <p className="text-[11px] text-slate-500 mt-0.5">États financiers officiels en FC (CDF)</p>
+                <p className="text-[11px] text-slate-500 mt-0.5">États financiers officiels en CDF (CDF)</p>
               </button>
               <button
                 onClick={() => navigate('/analytique/rentabilite')}
@@ -383,7 +383,7 @@ export const FinancialControllerWorkspace: React.FC = () => {
                   <th className="py-3 px-3">Date & Journal</th>
                   <th className="py-3 px-3">Libellé de l’Écriture</th>
                   <th className="py-3 px-3">Comptes (Débit / Crédit)</th>
-                  <th className="py-3 px-3 text-right">Montant Légal (FC / CDF)</th>
+                  <th className="py-3 px-3 text-right">Montant Légal (CDF)</th>
                   <th className="py-3 px-3">Pièce DGI</th>
                   <th className="py-3 px-3 text-right">Contrôle</th>
                 </tr>
@@ -408,10 +408,10 @@ export const FinancialControllerWorkspace: React.FC = () => {
                     </td>
                     <td className="py-3 px-3 text-right">
                       <p className="font-extrabold text-slate-900">
-                        {Math.round(entry.amountUsd * bccRate).toLocaleString('fr-FR')} FC
+                        {Math.round(entry.amountUsd * bccRate).toLocaleString('fr-FR')} CDF
                       </p>
                       <p className="text-[10px] text-slate-400 font-semibold">
-                        (Pièce : ${entry.amountUsd.toLocaleString()} • BCC : {bccRate.toLocaleString('fr-FR')} FC)
+                        (Pièce : ${entry.amountUsd.toLocaleString()} • BCC : {bccRate.toLocaleString('fr-FR')} CDF)
                       </p>
                     </td>
                     <td className="py-3 px-3">

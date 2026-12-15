@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   Scale,
   Search,
@@ -124,10 +124,10 @@ export const TrialBalance: React.FC = () => {
           <div className="flex items-center gap-3">
             <ShieldCheck className="w-6 h-6 text-emerald-600 shrink-0" />
             <div>
-              <span className="font-extrabold block">Égalité des Mouvements en FC (Débit = Crédit)</span>
+              <span className="font-extrabold block">Égalité des Mouvements en CDF (Débit = Crédit)</span>
               <span className="text-xs opacity-90">
-                Débit : {Math.round(totalMouvementsDebit).toLocaleString('fr-FR')} FC •
-                Crédit : {Math.round(totalMouvementsCredit).toLocaleString('fr-FR')} FC
+                Débit : {Math.round(totalMouvementsDebit).toLocaleString('fr-FR')} CDF •
+                Crédit : {Math.round(totalMouvementsCredit).toLocaleString('fr-FR')} CDF
               </span>
             </div>
           </div>
@@ -147,10 +147,10 @@ export const TrialBalance: React.FC = () => {
           <div className="flex items-center gap-3">
             <Scale className="w-6 h-6 text-blue-600 shrink-0" />
             <div>
-              <span className="font-extrabold block">Égalité des Soldes en FC (Soldes D = Soldes C)</span>
+              <span className="font-extrabold block">Égalité des Soldes en CDF (Soldes D = Soldes C)</span>
               <span className="text-xs opacity-90">
-                Débiteurs : {Math.round(totalSoldesDebiteurs).toLocaleString('fr-FR')} FC •
-                Créditeurs : {Math.round(totalSoldesCrediteurs).toLocaleString('fr-FR')} FC
+                Débiteurs : {Math.round(totalSoldesDebiteurs).toLocaleString('fr-FR')} CDF •
+                Créditeurs : {Math.round(totalSoldesCrediteurs).toLocaleString('fr-FR')} CDF
               </span>
             </div>
           </div>
@@ -196,10 +196,10 @@ export const TrialBalance: React.FC = () => {
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
                 <th className="py-3 px-4">N° Compte</th>
                 <th className="py-3 px-4">Intitulé du Compte</th>
-                <th className="py-3 px-4 text-right">Mouvement Débit (FC)</th>
-                <th className="py-3 px-4 text-right">Mouvement Crédit (FC)</th>
-                <th className="py-3 px-4 text-right text-blue-700">Solde Débiteur (FC)</th>
-                <th className="py-3 px-4 text-right text-purple-700">Solde Créditeur (FC)</th>
+                <th className="py-3 px-4 text-right">Mouvement Débit (CDF)</th>
+                <th className="py-3 px-4 text-right">Mouvement Crédit (CDF)</th>
+                <th className="py-3 px-4 text-right text-blue-700">Solde Débiteur (CDF)</th>
+                <th className="py-3 px-4 text-right text-purple-700">Solde Créditeur (CDF)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -211,22 +211,22 @@ export const TrialBalance: React.FC = () => {
                   <td className="py-3 px-4 font-semibold text-slate-800">{line.label}</td>
                   <td className="py-3 px-4 text-right font-medium text-slate-700">
                     {line.totalDebit > 0
-                      ? `${Math.round(line.totalDebit).toLocaleString('fr-FR')} FC`
+                      ? `${Math.round(line.totalDebit).toLocaleString('fr-FR')} CDF`
                       : '-'}
                   </td>
                   <td className="py-3 px-4 text-right font-medium text-slate-700">
                     {line.totalCredit > 0
-                      ? `${Math.round(line.totalCredit).toLocaleString('fr-FR')} FC`
+                      ? `${Math.round(line.totalCredit).toLocaleString('fr-FR')} CDF`
                       : '-'}
                   </td>
                   <td className="py-3 px-4 text-right font-bold text-blue-700">
                     {line.debitBalance > 0
-                      ? `${Math.round(line.debitBalance).toLocaleString('fr-FR')} FC`
+                      ? `${Math.round(line.debitBalance).toLocaleString('fr-FR')} CDF`
                       : '-'}
                   </td>
                   <td className="py-3 px-4 text-right font-bold text-purple-700">
                     {line.creditBalance > 0
-                      ? `${Math.round(line.creditBalance).toLocaleString('fr-FR')} FC`
+                      ? `${Math.round(line.creditBalance).toLocaleString('fr-FR')} CDF`
                       : '-'}
                   </td>
                 </tr>
@@ -238,16 +238,16 @@ export const TrialBalance: React.FC = () => {
                   Totaux Généraux de la Balance (en Franc Congolais) :
                 </td>
                 <td className="py-3 px-4 text-right">
-                  {Math.round(totalMouvementsDebit).toLocaleString('fr-FR')} FC
+                  {Math.round(totalMouvementsDebit).toLocaleString('fr-FR')} CDF
                 </td>
                 <td className="py-3 px-4 text-right">
-                  {Math.round(totalMouvementsCredit).toLocaleString('fr-FR')} FC
+                  {Math.round(totalMouvementsCredit).toLocaleString('fr-FR')} CDF
                 </td>
                 <td className="py-3 px-4 text-right text-blue-700">
-                  {Math.round(totalSoldesDebiteurs).toLocaleString('fr-FR')} FC
+                  {Math.round(totalSoldesDebiteurs).toLocaleString('fr-FR')} CDF
                 </td>
                 <td className="py-3 px-4 text-right text-purple-700">
-                  {Math.round(totalSoldesCrediteurs).toLocaleString('fr-FR')} FC
+                  {Math.round(totalSoldesCrediteurs).toLocaleString('fr-FR')} CDF
                 </td>
               </tr>
             </tbody>

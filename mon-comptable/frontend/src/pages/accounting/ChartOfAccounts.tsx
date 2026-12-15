@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   BookOpen,
   Search,
@@ -252,9 +252,9 @@ export const ChartOfAccounts: React.FC = () => {
                 <th className="py-3 px-4">Intitulé du Compte</th>
                 <th className="py-3 px-4">Classe</th>
                 <th className="py-3 px-4">Nature</th>
-                <th className="py-3 px-4 text-right">Cumul Débit (FC)</th>
-                <th className="py-3 px-4 text-right">Cumul Crédit (FC)</th>
-                <th className="py-3 px-4 text-right">Solde Actuel (FC)</th>
+                <th className="py-3 px-4 text-right">Cumul Débit (CDF)</th>
+                <th className="py-3 px-4 text-right">Cumul Crédit (CDF)</th>
+                <th className="py-3 px-4 text-right">Solde Actuel (CDF)</th>
                 <th className="py-3 px-4">Statut</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
@@ -303,11 +303,11 @@ export const ChartOfAccounts: React.FC = () => {
                     </td>
 
                     <td className="py-3 px-4 text-right font-bold text-slate-700">
-                      {Math.round(account.currentDebit || 0).toLocaleString('fr-FR')} FC
+                      {Math.round(account.currentDebit || 0).toLocaleString('fr-FR')} CDF
                     </td>
 
                     <td className="py-3 px-4 text-right font-bold text-slate-700">
-                      {Math.round(account.currentCredit || 0).toLocaleString('fr-FR')} FC
+                      {Math.round(account.currentCredit || 0).toLocaleString('fr-FR')} CDF
                     </td>
 
                     <td className="py-3 px-4 text-right font-black">

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   MinusCircle,
   Plus,
@@ -258,7 +258,7 @@ export const SellerExpenses: React.FC = () => {
     const payRef =
       externalPieceRef.trim() || `${paymentMethod}-DEP-${Math.floor(10000 + Math.random() * 90000)}`;
 
-    // 1. Générer et transmettre automatiquement l'écriture comptable en Franc Congolais (FC) + Bon de Sortie justificatif au Comptable
+    // 1. Générer et transmettre automatiquement l'écriture comptable en Franc Congolais (CDF) + Bon de Sortie justificatif au Comptable
     const createdEntry = createAccountingEntryFromSellerExpense({
       voucherId,
       timestamp: `Aujourd’hui • ${timeStr}`,
@@ -326,7 +326,7 @@ export const SellerExpenses: React.FC = () => {
     setFeedbackNotice(
       `✅ Dépense ${voucherId} de $${numericUsd.toFixed(2)} (${computedCdf.toLocaleString(
         'fr-FR'
-      )} FC) engagée avec succès ! Écriture comptable ${
+      )} CDF) engagée avec succès ! Écriture comptable ${
         createdEntry.entryNumber
       } transmise au Comptable avec son Bon de Sortie justificatif (validation auto à 00h00).`
     );
@@ -337,7 +337,7 @@ export const SellerExpenses: React.FC = () => {
       'Dépenses Vendeur & Sorties de Caisse → Comptabilité',
       `Engagement de dépense ${voucherId} par ${user?.name} (${user?.role}) : $${numericUsd.toFixed(
         2
-      )} (${computedCdf.toLocaleString('fr-FR')} FC) au profit de ${newRecord.beneficiaryOrSupplier} — Écriture ${
+      )} (${computedCdf.toLocaleString('fr-FR')} CDF) au profit de ${newRecord.beneficiaryOrSupplier} — Écriture ${
         createdEntry.entryNumber
       } transmise au Comptable.`
     );
@@ -378,7 +378,7 @@ export const SellerExpenses: React.FC = () => {
             Engager une Dépense & Bon de Sortie de Caisse
           </h1>
           <p className="text-xs text-white/85 max-w-2xl">
-            En plus des ventes et de la caisse, le Gérant (<strong>{user?.name}</strong>) peut engager des dépenses opérationnelles (carburant, transport, fournitures, réassortiment). Chaque dépense génère un <strong>Bon de Sortie imprimable</strong> transmis comme pièce justificative au <strong>Comptable</strong> en Franc Congolais (<strong>1 $ = {bccRate.toLocaleString('fr-FR')} FC</strong>).
+            En plus des ventes et de la caisse, le Gérant (<strong>{user?.name}</strong>) peut engager des dépenses opérationnelles (carburant, transport, fournitures, réassortiment). Chaque dépense génère un <strong>Bon de Sortie imprimable</strong> transmis comme pièce justificative au <strong>Comptable</strong> en Franc Congolais (<strong>1 $ = {bccRate.toLocaleString('fr-FR')} CDF</strong>).
           </p>
         </div>
 
@@ -390,7 +390,7 @@ export const SellerExpenses: React.FC = () => {
             ${totalEngagedUsd.toFixed(2)} USD
           </span>
           <span className="text-xs font-bold text-white/90">
-            ≈ {totalEngagedCdf.toLocaleString('fr-FR')} FC (Taux BCC Live)
+            ≈ {totalEngagedCdf.toLocaleString('fr-FR')} CDF (Taux BCC Live)
           </span>
         </div>
       </div>
@@ -419,12 +419,12 @@ export const SellerExpenses: React.FC = () => {
                   Nouvelle Dépense / Sortie de Caisse
                 </h2>
                 <p className="text-[11px] text-slate-500">
-                  Imputation SYSCOHADA automatique en Franc Congolais (FC)
+                  Imputation SYSCOHADA automatique en Franc Congolais (CDF)
                 </p>
               </div>
             </div>
             <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-              1 $ = {bccRate.toLocaleString('fr-FR')} FC
+              1 $ = {bccRate.toLocaleString('fr-FR')} CDF
             </span>
           </div>
 
@@ -448,7 +448,7 @@ export const SellerExpenses: React.FC = () => {
               <p className="text-[10px] text-slate-400 mt-1">{selectedCategory.hint}</p>
             </div>
 
-            {/* Montant USD + Conversion Temps Réel BCC en FC */}
+            {/* Montant USD + Conversion Temps Réel BCC en CDF */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-rose-50/60 border border-rose-200/80">
               <div>
                 <label className="block text-[10px] font-extrabold uppercase text-rose-900 mb-1">
@@ -467,13 +467,13 @@ export const SellerExpenses: React.FC = () => {
               </div>
               <div className="flex flex-col justify-center">
                 <span className="text-[10px] font-extrabold uppercase text-blue-900">
-                  Écriture Comptable (FC / CDF)
+                  Écriture Comptable (CDF)
                 </span>
                 <span className="text-base font-black text-blue-700 mt-0.5">
-                  {computedCdf.toLocaleString('fr-FR')} FC
+                  {computedCdf.toLocaleString('fr-FR')} CDF
                 </span>
                 <span className="text-[10px] text-slate-500 font-semibold">
-                  Au taux BCC Live : {bccRate.toLocaleString('fr-FR')} FC/$
+                  Au taux BCC Live : {bccRate.toLocaleString('fr-FR')} CDF/$
                 </span>
               </div>
             </div>
@@ -609,7 +609,7 @@ export const SellerExpenses: React.FC = () => {
                   <th className="py-2.5 px-3">N° Bon & Heure</th>
                   <th className="py-2.5 px-3">Bénéficiaire & Motif</th>
                   <th className="py-2.5 px-3">Imputation</th>
-                  <th className="py-2.5 px-3 text-right">Montant USD / FC</th>
+                  <th className="py-2.5 px-3 text-right">Montant USD / CDF</th>
                   <th className="py-2.5 px-3">Statut Comptable</th>
                   <th className="py-2.5 px-3 text-right">Pièce</th>
                 </tr>
@@ -651,7 +651,7 @@ export const SellerExpenses: React.FC = () => {
                           -${exp.amountUsd.toFixed(2)}
                         </span>
                         <span className="text-[10px] font-extrabold text-blue-700">
-                          {liveCdf.toLocaleString('fr-FR')} FC
+                          {liveCdf.toLocaleString('fr-FR')} CDF
                         </span>
                       </td>
                       <td className="py-3 px-3">
@@ -768,11 +768,11 @@ export const SellerExpenses: React.FC = () => {
               </div>
               <div className="flex justify-between text-[11px] text-slate-600">
                 <span>Taux officiel BCC appliqué :</span>
-                <span>1 $ = {bccRate.toLocaleString('fr-FR')} FC</span>
+                <span>1 $ = {bccRate.toLocaleString('fr-FR')} CDF</span>
               </div>
               <div className="flex justify-between text-xs font-black text-blue-800 pt-1 border-t border-rose-200">
-                <span>CONTRE-VALEUR COMPTABLE (FC / CDF) :</span>
-                <span>{Math.round(printedVoucher.amountUsd * bccRate).toLocaleString('fr-FR')} FC</span>
+                <span>CONTRE-VALEUR COMPTABLE (CDF) :</span>
+                <span>{Math.round(printedVoucher.amountUsd * bccRate).toLocaleString('fr-FR')} CDF</span>
               </div>
               <div className="flex justify-between text-[11px] text-slate-600 pt-0.5">
                 <span>Moyen de décaissement :</span>

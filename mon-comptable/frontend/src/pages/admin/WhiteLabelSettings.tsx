@@ -56,19 +56,87 @@ export const WhiteLabelSettings: React.FC = () => {
     setUseCustomBranding(b.useCustomBranding);
   }, [activeCompany]);
 
+  // Extraction automatique des couleurs dominantes du logo importé
+  const extractPaletteFromLogo = (dataUrl: string) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const size = 48;
+        canvas.width = size;
+        canvas.height = size;
+        ctx.drawImage(img, 0, 0, size, size);
+        const { data } = ctx.getImageData(0, 0, size, size);
+
+        let rSum = 0,
+          gSum = 0,
+          bSum = 0,
+          count = 0;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const a = data[i + 3];
+          // Ignorer les pixels transparents, quasi-blancs ou quasi-noirs
+          if (a < 140) continue;
+          const brightness = (r + g + b) / 3;
+          if (brightness > 235 || brightness < 18) continue;
+          rSum += r;
+          gSum += g;
+          bSum += b;
+          count++;
+        }
+
+        if (count > 0) {
+          const r = Math.round(rSum / count);
+          const g = Math.round(gSum / count);
+          const b = Math.round(bSum / count);
+          const toHex = (n: number) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0');
+          const extractedPrimary = `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+          const extractedSecondary = `#${toHex(Math.round(r * 0.45))}${toHex(Math.round(g * 0.45))}${toHex(Math.round(b * 0.45))}`;
+          const extractedAccent = `#${toHex(Math.min(255, Math.round(r * 1.15)))}${toHex(Math.min(255, Math.round(g * 1.15)))}${toHex(Math.min(255, Math.round(b * 1.15)))}`;
+
+          setPrimaryColor(extractedPrimary);
+          setSecondaryColor(extractedSecondary);
+          setAccentColor(extractedAccent);
+          setButtonColor(extractedPrimary);
+
+          updateCompanyBranding(activeCompany.id, {
+            logoUrl: dataUrl,
+            primaryColor: extractedPrimary,
+            secondaryColor: extractedSecondary,
+            accentColor: extractedAccent,
+            buttonColor: extractedPrimary,
+            useCustomBranding: true,
+          });
+          setUseCustomBranding(true);
+        }
+      } catch {
+        // Ignorer si l'image ne peut pas être lue sur canvas
+      }
+    };
+    img.src = dataUrl;
+  };
+
   const handleLogoFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 2 * 1024 * 1024) {
-      alert('La taille maximale autorisée pour le logo est de 2 Mo.');
+    if (file.size > 5 * 1024 * 1024) {
+      alert('La taille maximale autorisée pour le logo est de 5 Mo.');
       return;
     }
 
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        setLogoUrl(reader.result);
+        const resultUrl = reader.result;
+        setLogoUrl(resultUrl);
+        extractPaletteFromLogo(resultUrl);
       }
     };
     reader.readAsDataURL(file);

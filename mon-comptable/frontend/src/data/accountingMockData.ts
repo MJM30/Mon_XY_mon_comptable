@@ -1,4 +1,4 @@
-import {
+﻿import {
   ChartOfAccount,
   AccountingJournal,
   FiscalYear,
@@ -20,9 +20,9 @@ export * from '../types';
 
 /**
  * TAUX DE CHANGE OFFICIEL BANQUE CENTRALE DU CONGO (BCC) EN TEMPS RÉEL :
- * Cours de référence actuel BCC : 1 USD ($) = 2 261 FC (Francs Congolais - CDF)
+ * Cours de référence actuel BCC : 1 USD ($) = 2 261 CDF (Francs Congolais - CDF)
  * Conformément à l'Acte Uniforme OHADA (SYSCOHADA Révisé) et à la loi comptable congolaise,
- * la tenue des livres comptables et la passation des écritures s'effectuent en monnaie nationale (FC / CDF).
+ * la tenue des livres comptables et la passation des écritures s'effectuent en monnaie nationale (CDF).
  * Lorsque la Banque Centrale du Congo (BCC) révise son cours indicatif, toute la plateforme SaaS se met à jour en temps réel.
  */
 export const DEFAULT_BCC_EXCHANGE_RATE = 2261;
@@ -133,7 +133,7 @@ export const subscribeToBccRateUpdates = (
 
 /**
  * Interroge le flux de taux de change en temps réel.
- * En cas d'indisponibilité réseau (ou sandbox hors-ligne), maintient le cours officiel BCC (2 261 FC / 1 $)
+ * En cas d'indisponibilité réseau (ou sandbox hors-ligne), maintient le cours officiel BCC (2 261 CDF / 1 $)
  * ou applique la révision officielle de la Banque Centrale du Congo.
  */
 export const syncLiveBccExchangeRate = async (
@@ -154,7 +154,7 @@ export const syncLiveBccExchangeRate = async (
 
     if (response.ok) {
       const data = await response.json();
-      // Si l'utilisateur n'a pas forcé le cours officiel BCC de 2 261 FC, on garde la priorité au cours BCC RDC (2 261 FC)
+      // Si l'utilisateur n'a pas forcé le cours officiel BCC de 2 261 CDF, on garde la priorité au cours BCC RDC (2 261 CDF)
       // tout en horodatant la synchronisation temps réel avec le serveur monétaire.
       const currentBcc = getStoredBccExchangeRate();
       const syncedRate = currentBcc > 0 ? currentBcc : data?.rates?.CDF || DEFAULT_BCC_EXCHANGE_RATE;
@@ -171,11 +171,11 @@ export const syncLiveBccExchangeRate = async (
 };
 
 export const formatCdfAmount = (amountCdf: number): string => {
-  return `${Math.round(amountCdf).toLocaleString('fr-FR')} FC`;
+  return `${Math.round(amountCdf).toLocaleString('fr-FR')} CDF`;
 };
 
 // ========================================================
-// 1. PLAN COMPTABLE SYSCOHADA RÉVISÉ / PCG (MONTANTS EN FRANCS CONGOLAIS - FC / CDF AU TAUX BCC 2 261 FC/$)
+// 1. PLAN COMPTABLE SYSCOHADA RÉVISÉ / PCG (MONTANTS EN FRANCS CONGOLAIS - CDF / CDF AU TAUX BCC 2 261 CDF/$)
 // ========================================================
 export const INITIAL_CHART_OF_ACCOUNTS: ChartOfAccount[] = [
   // Classe 1 - Ressources durables / Capitaux
@@ -259,7 +259,7 @@ export const INITIAL_PERIODS: AccountingPeriod[] = [
 ];
 
 // ========================================================
-// 4. ÉCRITURES COMPTABLES EN PARTIE DOUBLE (EN FRANCS CONGOLAIS - FC / CDF AU TAUX BCC 2 261 FC/$)
+// 4. ÉCRITURES COMPTABLES EN PARTIE DOUBLE (EN FRANCS CONGOLAIS - CDF / CDF AU TAUX BCC 2 261 CDF/$)
 // ========================================================
 export const INITIAL_ACCOUNTING_ENTRIES: AccountingEntry[] = [
   {
@@ -270,7 +270,7 @@ export const INITIAL_ACCOUNTING_ENTRIES: AccountingEntry[] = [
     journalName: 'Journal des Ventes & Prestations',
     fiscalYear: '2026',
     periodName: 'Octobre 2026',
-    label: 'Facturation Commande CMD-POS-2026-0018 (ETS Congo Tech Distribution Gombe — Contre-valeur 2 628 $ au taux BCC 2 261 FC/$)',
+    label: 'Facturation Commande CMD-POS-2026-0018 (ETS Congo Tech Distribution Gombe — Contre-valeur 2 628 $ au taux BCC 2 261 CDF/$)',
     pieceRef: 'FAC-2026-0018',
     status: 'VALIDATED',
     sourceDocType: 'INVOICE',
@@ -328,7 +328,7 @@ export const INITIAL_ACCOUNTING_ENTRIES: AccountingEntry[] = [
     journalName: 'Journal de Banque (Rawbank Kinshasa CDF)',
     fiscalYear: '2026',
     periodName: 'Octobre 2026',
-    label: 'Règlement acompte virement ETS Congo Tech Distribution Gombe (VIR-RAW-883719 — 1 500 $ au taux BCC 2 261 FC/$)',
+    label: 'Règlement acompte virement ETS Congo Tech Distribution Gombe (VIR-RAW-883719 — 1 500 $ au taux BCC 2 261 CDF/$)',
     pieceRef: 'VIR-RAW-883719',
     status: 'VALIDATED',
     sourceDocType: 'PAYMENT',
@@ -373,7 +373,7 @@ export const INITIAL_ACCOUNTING_ENTRIES: AccountingEntry[] = [
     journalName: 'Journal de Banque (Rawbank Kinshasa CDF)',
     fiscalYear: '2026',
     periodName: 'Octobre 2026',
-    label: 'Encaissement Mobile Money M-Pesa - Boutique Élégance Kin (TXN-99281 — 1 880 $ au taux BCC 2 261 FC/$)',
+    label: 'Encaissement Mobile Money M-Pesa - Boutique Élégance Kin (TXN-99281 — 1 880 $ au taux BCC 2 261 CDF/$)',
     pieceRef: 'MPESA-TXN-99281',
     status: 'VALIDATED',
     sourceDocType: 'DIGITAL_PAYMENT',
@@ -393,7 +393,7 @@ export const INITIAL_ACCOUNTING_ENTRIES: AccountingEntry[] = [
         accountLabel: 'Compte Marchand M-Pesa (Vodacom)',
         debit: 4165666,
         credit: 0,
-        label: 'Net perçu sur compte M-Pesa en FC',
+        label: 'Net perçu sur compte M-Pesa en CDF',
         pieceRef: 'MPESA-TXN-99281',
       },
       {
@@ -429,7 +429,7 @@ export const INITIAL_ACCOUNTING_ENTRIES: AccountingEntry[] = [
     journalName: 'Journal des Achats & Frais généraux',
     fiscalYear: '2026',
     periodName: 'Octobre 2026',
-    label: 'Facture Fournisseur Taixun Tech - Réassort 5 Terminaux i3 Pro (3 480 $ au taux BCC 2 261 FC/$)',
+    label: 'Facture Fournisseur Taixun Tech - Réassort 5 Terminaux i3 Pro (3 480 $ au taux BCC 2 261 CDF/$)',
     pieceRef: 'FAC-TXN-88210',
     status: 'VALIDATED',
     sourceDocType: 'EXPENSE',
@@ -486,7 +486,7 @@ export const INITIAL_ACCOUNTING_ENTRIES: AccountingEntry[] = [
     journalName: 'Journal de Caisse centrale',
     fiscalYear: '2026',
     periodName: 'Octobre 2026',
-    label: '[POS & CAISSE] Encaissement Ticket POS-2026-8841 — M. Christian Mbuyi (120.00 $ → 271 320 FC au taux BCC 2 261 FC/$)',
+    label: '[POS & CAISSE] Encaissement Ticket POS-2026-8841 — M. Christian Mbuyi (120.00 $ → 271 320 CDF au taux BCC 2 261 CDF/$)',
     pieceRef: 'POS-2026-8841',
     status: 'DRAFT',
     sourceDocType: 'POS_RECEIPT',
@@ -536,7 +536,7 @@ export const INITIAL_ACCOUNTING_ENTRIES: AccountingEntry[] = [
         accountLabel: 'Caisse centrale physique (Espèces CDF & contre-valeur)',
         debit: 271320,
         credit: 0,
-        label: 'Encaissement espèces Ticket POS-2026-8841 (120 $ × 2 261 FC)',
+        label: 'Encaissement espèces Ticket POS-2026-8841 (120 $ × 2 261 CDF)',
         pieceRef: 'POS-2026-8841',
       },
       {
@@ -571,7 +571,7 @@ export const INITIAL_ACCOUNTING_ENTRIES: AccountingEntry[] = [
     journalName: 'Journal de Banque & Mobile Money',
     fiscalYear: '2026',
     periodName: 'Octobre 2026',
-    label: '[POS & CAISSE] Encaissement M-Pesa Ticket POS-2026-8842 — Mme Solange Kanku (80.00 $ → 180 880 FC au taux BCC 2 261 FC/$)',
+    label: '[POS & CAISSE] Encaissement M-Pesa Ticket POS-2026-8842 — Mme Solange Kanku (80.00 $ → 180 880 CDF au taux BCC 2 261 CDF/$)',
     pieceRef: 'POS-2026-8842',
     status: 'DRAFT',
     sourceDocType: 'POS_RECEIPT',
@@ -619,7 +619,7 @@ export const INITIAL_ACCOUNTING_ENTRIES: AccountingEntry[] = [
         accountLabel: 'Compte Marchand M-Pesa (Vodacom)',
         debit: 180880,
         credit: 0,
-        label: 'Encaissement M-Pesa Ticket POS-2026-8842 (80 $ × 2 261 FC)',
+        label: 'Encaissement M-Pesa Ticket POS-2026-8842 (80 $ × 2 261 CDF)',
         pieceRef: 'POS-2026-8842',
       },
       {
@@ -814,7 +814,7 @@ export const INITIAL_RECONCILIATIONS: PaymentReconciliation[] = [
 ];
 
 // ========================================================
-// PERSISTANCE LOCALE & GESTIONNAIRES D'ÉTAT (AVEC MONNAIE NATIONALE FC / CDF)
+// PERSISTANCE LOCALE & GESTIONNAIRES D'ÉTAT (AVEC MONNAIE NATIONALE CDF / CDF)
 // ========================================================
 const STORAGE_KEYS = {
   CHART: 'optima_chart_of_accounts_cdf_v2261',
@@ -964,7 +964,7 @@ export const saveStoredReconciliations = (reconciliations: PaymentReconciliation
 /**
  * Lorsque la Banque Centrale du Congo (BCC) augmente ou révise son taux de change en temps réel,
  * toutes les écritures POS en attente de validation (DRAFT) sont automatiquement réactualisées
- * en Francs Congolais (FC) au nouveau cours officiel BCC.
+ * en Francs Congolais (CDF) au nouveau cours officiel BCC.
  */
 export const recalculateDraftPosEntriesWithBccRate = (newBccRate: number) => {
   const entries = getStoredEntries();
@@ -983,9 +983,9 @@ export const recalculateDraftPosEntriesWithBccRate = (newBccRate: number) => {
           ...entry,
           label: `[DÉPENSE VENDEUR & CAISSE] Bon de sortie ${entry.attachedPosReceipt.receiptId} — ${
             entry.attachedPosReceipt.clientName
-          } (${usd.toFixed(2)} $ → ${newTotalCdf.toLocaleString('fr-FR')} FC au taux BCC ${newBccRate.toLocaleString(
+          } (${usd.toFixed(2)} $ → ${newTotalCdf.toLocaleString('fr-FR')} CDF au taux BCC ${newBccRate.toLocaleString(
             'fr-FR'
-          )} FC/$)`,
+          )} CDF/$)`,
           totalDebit: newTotalCdf,
           totalCredit: newTotalCdf,
           attachedPosReceipt: {
@@ -1000,7 +1000,7 @@ export const recalculateDraftPosEntriesWithBccRate = (newBccRate: number) => {
                 debit: newTotalCdf,
                 label: `Charge engagée (${entry.attachedPosReceipt?.expenseCategoryLabel || 'Frais opérationnels'}) — ${
                   entry.attachedPosReceipt?.receiptId
-                } (${usd.toFixed(2)} $ × ${newBccRate.toLocaleString('fr-FR')} FC)`,
+                } (${usd.toFixed(2)} $ × ${newBccRate.toLocaleString('fr-FR')} CDF)`,
               };
             }
             if (idx === 1) {
@@ -1024,9 +1024,9 @@ export const recalculateDraftPosEntriesWithBccRate = (newBccRate: number) => {
         ...entry,
         label: `[POS & CAISSE] Encaissement Ticket ${entry.attachedPosReceipt.receiptId} — ${
           entry.attachedPosReceipt.clientName
-        } (${usd.toFixed(2)} $ → ${newTotalCdf.toLocaleString('fr-FR')} FC au taux BCC ${newBccRate.toLocaleString(
+        } (${usd.toFixed(2)} $ → ${newTotalCdf.toLocaleString('fr-FR')} CDF au taux BCC ${newBccRate.toLocaleString(
           'fr-FR'
-        )} FC/$)`,
+        )} CDF/$)`,
         totalDebit: newTotalCdf,
         totalCredit: newTotalCdf,
         attachedPosReceipt: {
@@ -1041,7 +1041,7 @@ export const recalculateDraftPosEntriesWithBccRate = (newBccRate: number) => {
               debit: newTotalCdf,
               label: `Encaissement ${entry.attachedPosReceipt?.paymentMethodLabel} Ticket ${
                 entry.attachedPosReceipt?.receiptId
-              } (${usd.toFixed(2)} $ × ${newBccRate.toLocaleString('fr-FR')} FC)`,
+              } (${usd.toFixed(2)} $ × ${newBccRate.toLocaleString('fr-FR')} CDF)`,
             };
           }
           if (idx === 1) {
@@ -1135,7 +1135,7 @@ export const createAccountingEntryFromPosReceipt = (
     periodName: 'Octobre 2026',
     label: `[POS & CAISSE] Encaissement Ticket ${receipt.receiptId} — ${receipt.clientName} (${receipt.totalUsd.toFixed(
       2
-    )} $ → ${totalCdf.toLocaleString('fr-FR')} FC)`,
+    )} $ → ${totalCdf.toLocaleString('fr-FR')} CDF)`,
     pieceRef: receipt.receiptId,
     status: 'DRAFT', // En attente de validation du Comptable ou validation auto à 00h00
     sourceDocType: 'POS_RECEIPT',
@@ -1194,7 +1194,7 @@ export const createAccountingEntryFromPosReceipt = (
 };
 
 /**
- * Génère et transmet automatiquement une écriture comptable en Franc Congolais (FC / CDF)
+ * Génère et transmet automatiquement une écriture comptable en Franc Congolais (CDF)
  * lorsqu'un Vendeur (SELLER) ou Caissier (CASHIER) engage une dépense opérationnelle depuis son espace.
  * Le Bon de Sortie / Justificatif de Dépense est joint comme pièce justificative (`attachedPosReceipt`)
  * et en attente de validation par le Comptable (ou validation automatique à 00h00).
@@ -1327,7 +1327,7 @@ export const createAccountingEntryFromSellerExpense = (
     periodName: 'Octobre 2026',
     label: `[DÉPENSE VENDEUR & CAISSE] ${expense.expenseCategoryLabel} — ${expense.beneficiaryOrSupplier} : ${expense.description} (${expense.amountUsd.toFixed(
       2
-    )} $ → ${totalCdf.toLocaleString('fr-FR')} FC)`,
+    )} $ → ${totalCdf.toLocaleString('fr-FR')} CDF)`,
     pieceRef: expense.voucherId,
     status: 'DRAFT',
     sourceDocType: 'EXPENSE',

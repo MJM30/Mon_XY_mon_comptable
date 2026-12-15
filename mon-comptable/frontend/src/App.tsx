@@ -58,15 +58,22 @@ import { WhiteLabelSettings } from './pages/admin/WhiteLabelSettings';
 import { UsersAndTemporaryAccess } from './pages/admin/UsersAndTemporaryAccess';
 import { SaasCompaniesManagement } from './pages/admin/SaasCompaniesManagement';
 import { AiAssistant } from './pages/AiAssistant';
+import { LoyaltyDashboard } from './pages/loyalty/LoyaltyDashboard';
+import {
+  PublicLoyaltyEnroll,
+  PublicLoyaltyCard,
+} from './pages/loyalty/PublicLoyaltyEnrollAndCard';
 
 export const App: React.FC = () => {
   return (
     <AuthProvider>
       <Router>
         <Routes>
-          {/* Routes Publiques d'Authentification */}
+          {/* Routes Publiques d'Authentification & Fidélité Digitale Client */}
           <Route path="/login" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/fidelite/:slug" element={<PublicLoyaltyEnroll />} />
+          <Route path="/carte/:token" element={<PublicLoyaltyCard />} />
 
           {/* Routes Protégées de l'Application */}
           <Route
@@ -90,6 +97,7 @@ export const App: React.FC = () => {
             <Route path="stocks" element={<Stock />} />
             <Route path="rapports" element={<DashboardComptable />} />
             <Route path="assistant-ia" element={<AiAssistant />} />
+            <Route path="fidelite/dashboard" element={<LoyaltyDashboard />} />
 
             {/* Portail Vendeur POS & Caisses Enregistreuses + Terminal POS Multi-Métiers */}
             <Route path="pos/terminal" element={<SectorPosTerminal />} />

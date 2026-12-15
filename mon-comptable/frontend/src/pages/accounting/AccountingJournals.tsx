@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   BookOpen,
   Calendar,
@@ -79,7 +79,7 @@ export const AccountingJournals: React.FC = () => {
             className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-2 shadow-xs transition-colors"
           >
             <Plus className="w-4 h-4" />
-            <span>Nouvelle Écriture (FC)</span>
+            <span>Nouvelle Écriture (CDF)</span>
           </Link>
         </div>
       </div>
@@ -166,21 +166,21 @@ export const AccountingJournals: React.FC = () => {
 
         <div className="flex items-center gap-6">
           <div>
-            <span className="text-[10px] text-slate-400 uppercase font-bold block">Total Débit Période (FC)</span>
+            <span className="text-[10px] text-slate-400 uppercase font-bold block">Total Débit Période (CDF)</span>
             <span className="font-black text-blue-700 text-sm">
-              {Math.round(totalPeriodDebit).toLocaleString('fr-FR')} FC
+              {Math.round(totalPeriodDebit).toLocaleString('fr-FR')} CDF
             </span>
           </div>
 
           <div>
-            <span className="text-[10px] text-slate-400 uppercase font-bold block">Total Crédit Période (FC)</span>
+            <span className="text-[10px] text-slate-400 uppercase font-bold block">Total Crédit Période (CDF)</span>
             <span className="font-black text-purple-700 text-sm">
-              {Math.round(totalPeriodCredit).toLocaleString('fr-FR')} FC
+              {Math.round(totalPeriodCredit).toLocaleString('fr-FR')} CDF
             </span>
           </div>
 
           <span className="px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">
-            ÉQUILIBRÉ EN FC
+            ÉQUILIBRÉ EN CDF
           </span>
         </div>
       </div>
@@ -229,8 +229,8 @@ export const AccountingJournals: React.FC = () => {
                     <th className="py-2 px-3">Compte</th>
                     <th className="py-2 px-3">Intitulé</th>
                     <th className="py-2 px-3">Libellé Ligne</th>
-                    <th className="py-2 px-3 text-right">Débit (FC / CDF)</th>
-                    <th className="py-2 px-3 text-right">Crédit (FC / CDF)</th>
+                    <th className="py-2 px-3 text-right">Débit (CDF)</th>
+                    <th className="py-2 px-3 text-right">Crédit (CDF)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -243,12 +243,12 @@ export const AccountingJournals: React.FC = () => {
                       <td className="py-2 px-3 text-slate-500">{line.label || entry.label}</td>
                       <td className="py-2 px-3 text-right font-bold text-slate-900">
                         {line.debit > 0
-                          ? `${Math.round(line.debit).toLocaleString('fr-FR')} FC`
+                          ? `${Math.round(line.debit).toLocaleString('fr-FR')} CDF`
                           : '-'}
                       </td>
                       <td className="py-2 px-3 text-right font-bold text-slate-900">
                         {line.credit > 0
-                          ? `${Math.round(line.credit).toLocaleString('fr-FR')} FC`
+                          ? `${Math.round(line.credit).toLocaleString('fr-FR')} CDF`
                           : '-'}
                       </td>
                     </tr>
@@ -258,10 +258,10 @@ export const AccountingJournals: React.FC = () => {
                       Total Écriture (Franc Congolais) :
                     </td>
                     <td className="py-2 px-3 text-right text-blue-700">
-                      {Math.round(entry.totalDebit).toLocaleString('fr-FR')} FC
+                      {Math.round(entry.totalDebit).toLocaleString('fr-FR')} CDF
                     </td>
                     <td className="py-2 px-3 text-right text-purple-700">
-                      {Math.round(entry.totalCredit).toLocaleString('fr-FR')} FC
+                      {Math.round(entry.totalCredit).toLocaleString('fr-FR')} CDF
                     </td>
                   </tr>
                 </tbody>

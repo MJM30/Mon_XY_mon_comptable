@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   BookOpen,
   Search,
@@ -187,27 +187,27 @@ export const GeneralLedger: React.FC = () => {
 
         <div className="flex items-center gap-4 bg-white/10 p-4 rounded-2xl border border-white/10 text-xs backdrop-blur-xs">
           <div>
-            <span className="text-[10px] text-slate-300 uppercase font-bold block">Cumul Débit (FC)</span>
+            <span className="text-[10px] text-slate-300 uppercase font-bold block">Cumul Débit (CDF)</span>
             <span className="text-base font-black text-white">
-              {Math.round(totalDebit).toLocaleString('fr-FR')} FC
+              {Math.round(totalDebit).toLocaleString('fr-FR')} CDF
             </span>
           </div>
 
           <div className="w-px h-8 bg-white/20" />
 
           <div>
-            <span className="text-[10px] text-slate-300 uppercase font-bold block">Cumul Crédit (FC)</span>
+            <span className="text-[10px] text-slate-300 uppercase font-bold block">Cumul Crédit (CDF)</span>
             <span className="text-base font-black text-white">
-              {Math.round(totalCredit).toLocaleString('fr-FR')} FC
+              {Math.round(totalCredit).toLocaleString('fr-FR')} CDF
             </span>
           </div>
 
           <div className="w-px h-8 bg-white/20" />
 
           <div>
-            <span className="text-[10px] text-slate-300 uppercase font-bold block">Solde Progressif (FC)</span>
+            <span className="text-[10px] text-slate-300 uppercase font-bold block">Solde Progressif (CDF)</span>
             <span className="text-base font-black text-emerald-300">
-              {Math.round(progressiveBalance).toLocaleString('fr-FR')} FC
+              {Math.round(progressiveBalance).toLocaleString('fr-FR')} CDF
             </span>
           </div>
         </div>
@@ -224,9 +224,9 @@ export const GeneralLedger: React.FC = () => {
                 <th className="py-3 px-4">Journal</th>
                 <th className="py-3 px-4">Pièce Réf.</th>
                 <th className="py-3 px-4">Libellé de l'opération</th>
-                <th className="py-3 px-4 text-right">Débit (FC)</th>
-                <th className="py-3 px-4 text-right">Crédit (FC)</th>
-                <th className="py-3 px-4 text-right">Solde Progressif (FC)</th>
+                <th className="py-3 px-4 text-right">Débit (CDF)</th>
+                <th className="py-3 px-4 text-right">Crédit (CDF)</th>
+                <th className="py-3 px-4 text-right">Solde Progressif (CDF)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -245,16 +245,16 @@ export const GeneralLedger: React.FC = () => {
                   <td className="py-3 px-4 font-medium text-slate-800">{line.label}</td>
                   <td className="py-3 px-4 text-right font-bold text-slate-900">
                     {line.debit > 0
-                      ? `${Math.round(line.debit).toLocaleString('fr-FR')} FC`
+                      ? `${Math.round(line.debit).toLocaleString('fr-FR')} CDF`
                       : '-'}
                   </td>
                   <td className="py-3 px-4 text-right font-bold text-slate-900">
                     {line.credit > 0
-                      ? `${Math.round(line.credit).toLocaleString('fr-FR')} FC`
+                      ? `${Math.round(line.credit).toLocaleString('fr-FR')} CDF`
                       : '-'}
                   </td>
                   <td className="py-3 px-4 text-right font-black text-blue-700">
-                    {Math.round(line.cumulativeBalance).toLocaleString('fr-FR')} FC
+                    {Math.round(line.cumulativeBalance).toLocaleString('fr-FR')} CDF
                   </td>
                 </tr>
               ))}

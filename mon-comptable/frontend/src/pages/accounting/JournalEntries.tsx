@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   Plus,
   Trash2,
@@ -49,7 +49,7 @@ export const JournalEntries: React.FC = () => {
   );
   const [midnightCountdown, setMidnightCountdown] = useState<string>('');
 
-  // Taux de change officiel BCC (1 USD -> FC) et convertisseur rapide USD -> FC
+  // Taux de change officiel BCC (1 USD -> CDF) et convertisseur rapide USD -> CDF
   const [bccRate, setBccRate] = useState<number>(getStoredBccExchangeRate);
   const [usdHelperAmount, setUsdHelperAmount] = useState<string>('1000');
 
@@ -59,7 +59,7 @@ export const JournalEntries: React.FC = () => {
   const [entryLabel, setEntryLabel] = useState<string>('');
   const [pieceRef, setPieceRef] = useState<string>('');
 
-  // Lignes d'écriture (montants en Francs Congolais FC / CDF : 1 000 $ * 2 261 FC = 2 261 000 FC)
+  // Lignes d'écriture (montants en Francs Congolais CDF / CDF : 1 000 $ * 2 261 CDF = 2 261 000 CDF)
   const [lines, setLines] = useState<
     {
       accountId: number;
@@ -104,9 +104,9 @@ export const JournalEntries: React.FC = () => {
         showNotice(
           `📈 [FLUX BCC TEMPS RÉEL] La Banque Centrale du Congo a mis à jour le taux : 1 USD = ${meta.rate.toLocaleString(
             'fr-FR'
-          )} FC (précédent : ${meta.previousRate.toLocaleString(
+          )} CDF (précédent : ${meta.previousRate.toLocaleString(
             'fr-FR'
-          )} FC). Les écritures en attente ont été réajustées automatiquement.`
+          )} CDF). Les écritures en attente ont été réajustées automatiquement.`
         );
       }
     });
@@ -173,7 +173,7 @@ export const JournalEntries: React.FC = () => {
     logAuditEvent(
       'ACCOUNTING_ENTRY_VALIDATED',
       'Comptabilité Générale',
-      `Validation manuelle par le Comptable de l'écriture Caisse POS ${entry.entryNumber} (Pièce justificative : Reçu ${entry.pieceRef}) pour ${entry.totalDebit.toLocaleString('fr-FR')} FC.`
+      `Validation manuelle par le Comptable de l'écriture Caisse POS ${entry.entryNumber} (Pièce justificative : Reçu ${entry.pieceRef}) pour ${entry.totalDebit.toLocaleString('fr-FR')} CDF.`
     );
 
     showNotice(
@@ -206,11 +206,11 @@ export const JournalEntries: React.FC = () => {
     logAuditEvent(
       'ACCOUNTING_ENTRY_VALIDATED',
       'Comptabilité Générale',
-      `Validation groupée de fin de journée de ${count} écriture(s) POS & Caisse pour un total de ${totalFc.toLocaleString('fr-FR')} FC par ${user?.name}.`
+      `Validation groupée de fin de journée de ${count} écriture(s) POS & Caisse pour un total de ${totalFc.toLocaleString('fr-FR')} CDF par ${user?.name}.`
     );
 
     showNotice(
-      `✅ Lot de fin de journée validé : ${count} écriture(s) Caisse POS (${totalFc.toLocaleString('fr-FR')} FC) enregistrée(s) dans le Journal de l'entreprise !`
+      `✅ Lot de fin de journée validé : ${count} écriture(s) Caisse POS (${totalFc.toLocaleString('fr-FR')} CDF) enregistrée(s) dans le Journal de l'entreprise !`
     );
   };
 
@@ -232,7 +232,7 @@ export const JournalEntries: React.FC = () => {
     );
   };
 
-  // Calcul dynamique de l'équilibre en Francs Congolais (FC)
+  // Calcul dynamique de l'équilibre en Francs Congolais (CDF)
   const sumDebit = lines.reduce((acc, l) => acc + (parseFloat(l.debit) || 0), 0);
   const sumCredit = lines.reduce((acc, l) => acc + (parseFloat(l.credit) || 0), 0);
   const balanceDifference = Math.abs(sumDebit - sumCredit);
@@ -261,7 +261,7 @@ export const JournalEntries: React.FC = () => {
         setEntryLabel(
           `Opération comptabilisée en monnaie nationale (Contre-valeur de $${usd.toLocaleString(
             'en-US'
-          )} USD au taux BCC de ${bccRate} FC/$)`
+          )} USD au taux BCC de ${bccRate} CDF/$)`
         );
       }
     }
@@ -312,7 +312,7 @@ export const JournalEntries: React.FC = () => {
     setLines(updated);
   };
 
-  // Enregistrement de l'écriture en Francs Congolais (FC / CDF)
+  // Enregistrement de l'écriture en Francs Congolais (CDF)
   const handleSaveEntry = (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -327,7 +327,7 @@ export const JournalEntries: React.FC = () => {
       alert(
         `RÈGLE COMPTABLE INVIOLABLE (SYSCOHADA RDC) :\nL'écriture est déséquilibrée (Écart: ${balanceDifference.toLocaleString(
           'fr-FR'
-        )} FC).\nLe Total Débit en Francs Congolais (FC) doit obligatoirement être égal au Total Crédit.`
+        )} CDF).\nLe Total Débit en Francs Congolais (CDF) doit obligatoirement être égal au Total Crédit.`
       );
       return;
     }
@@ -380,7 +380,7 @@ export const JournalEntries: React.FC = () => {
     showNotice(
       `Écriture ${newEntry.entryNumber} validée et comptabilisée en monnaie nationale (Débit: ${sumDebit.toLocaleString(
         'fr-FR'
-      )} FC / Crédit: ${sumCredit.toLocaleString('fr-FR')} FC).`
+      )} CDF / Crédit: ${sumCredit.toLocaleString('fr-FR')} CDF).`
     );
   };
 
@@ -389,7 +389,7 @@ export const JournalEntries: React.FC = () => {
     if (!isAdminOrAccountant) return;
 
     const confirmation = window.confirm(
-      `Confirmez-vous la contrepassation de l'écriture ${targetEntry.entryNumber} ?\n\nConformément aux normes comptables SYSCOHADA, l'écriture originale ne sera pas effacée : une écriture inverse d'annulation en Francs Congolais (FC) sera générée et tracée.`
+      `Confirmez-vous la contrepassation de l'écriture ${targetEntry.entryNumber} ?\n\nConformément aux normes comptables SYSCOHADA, l'écriture originale ne sera pas effacée : une écriture inverse d'annulation en Francs Congolais (CDF) sera générée et tracée.`
     );
     if (!confirmation) return;
 
@@ -433,7 +433,7 @@ export const JournalEntries: React.FC = () => {
     saveStoredEntries(finalized);
 
     showNotice(
-      `Écriture ${targetEntry.entryNumber} contrepassée. Écriture d'annulation ${contrepassEntry.entryNumber} générée en FC.`
+      `Écriture ${targetEntry.entryNumber} contrepassée. Écriture d'annulation ${contrepassEntry.entryNumber} générée en CDF.`
     );
   };
 
@@ -449,11 +449,11 @@ export const JournalEntries: React.FC = () => {
               Loi Comptable Congolaise • SYSCOHADA Révisé RDC
             </span>
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">
-              Devise Légale d'Écriture : Franc Congolais (FC / CDF)
+              Devise Légale d'Écriture : Franc Congolais (CDF)
             </span>
           </div>
           <h1 className="text-2xl font-black text-slate-900 mt-1.5">
-            Passation & Validation des Écritures Comptables (en FC)
+            Passation & Validation des Écritures Comptables (en CDF)
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             Réception en temps réel des encaissements <strong>Ventes POS & Caisse</strong> avec leurs <strong>reçus justificatifs</strong>, validation de fin de journée et enregistrement automatique à <strong>00h00</strong>.
@@ -464,7 +464,7 @@ export const JournalEntries: React.FC = () => {
           <div className="px-3.5 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs font-extrabold flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
             <Coins className="w-4 h-4 text-blue-600" />
-            <span>Taux BCC Live : 1 USD ($) = {bccRate.toLocaleString('fr-FR')} FC</span>
+            <span>Taux BCC Live : 1 USD ($) = {bccRate.toLocaleString('fr-FR')} CDF</span>
           </div>
           <button
             type="button"
@@ -473,17 +473,17 @@ export const JournalEntries: React.FC = () => {
             title="Simuler une hausse du taux de la Banque Centrale du Congo en temps réel"
           >
             <TrendingUp className="w-3.5 h-3.5" />
-            <span>Simuler Hausse BCC (+15 FC)</span>
+            <span>Simuler Hausse BCC (+15 CDF)</span>
           </button>
           {bccRate !== DEFAULT_BCC_EXCHANGE_RATE && (
             <button
               type="button"
               onClick={() => saveStoredBccExchangeRate(DEFAULT_BCC_EXCHANGE_RATE, 'FLUX_LIVE_BCC')}
               className="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 transition"
-              title="Rétablir le taux officiel actuel de 2 261 FC"
+              title="Rétablir le taux officiel actuel de 2 261 CDF"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              <span>2 261 FC</span>
+              <span>2 261 CDF</span>
             </button>
           )}
         </div>
@@ -518,7 +518,7 @@ export const JournalEntries: React.FC = () => {
               Opérations POS & Caisse du Jour en Attente de Validation ({pendingPosEntries.length})
             </h2>
             <p className="text-xs text-slate-600">
-              Chaque encaissement validé par le Vendeur ou Caissier arrive ici sous forme d'écriture comptable équilibrée en <strong>Francs Congolais (FC)</strong> accompagnée du <strong>reçu de caisse comme pièce justificative</strong>. Si le Comptable ne valide pas manuellement avant <strong>00h00</strong>, le système l'enregistre automatiquement dans le Journal de l'entreprise.
+              Chaque encaissement validé par le Vendeur ou Caissier arrive ici sous forme d'écriture comptable équilibrée en <strong>Francs Congolais (CDF)</strong> accompagnée du <strong>reçu de caisse comme pièce justificative</strong>. Si le Comptable ne valide pas manuellement avant <strong>00h00</strong>, le système l'enregistre automatiquement dans le Journal de l'entreprise.
             </p>
           </div>
 
@@ -589,7 +589,7 @@ export const JournalEntries: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Prévisualisation des lignes comptables générées en FC */}
+                  {/* Prévisualisation des lignes comptables générées en CDF */}
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
@@ -597,8 +597,8 @@ export const JournalEntries: React.FC = () => {
                           <th className="py-1.5 px-2">Compte SYSCOHADA</th>
                           <th className="py-1.5 px-2">Intitulé du Compte</th>
                           <th className="py-1.5 px-2">Libellé de l'imputation</th>
-                          <th className="py-1.5 px-2 text-right">Débit (FC)</th>
-                          <th className="py-1.5 px-2 text-right">Crédit (FC)</th>
+                          <th className="py-1.5 px-2 text-right">Débit (CDF)</th>
+                          <th className="py-1.5 px-2 text-right">Crédit (CDF)</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-50">
@@ -612,10 +612,10 @@ export const JournalEntries: React.FC = () => {
                             </td>
                             <td className="py-1.5 px-2 text-slate-500">{line.label}</td>
                             <td className="py-1.5 px-2 text-right font-extrabold text-blue-700">
-                              {line.debit > 0 ? `${line.debit.toLocaleString('fr-FR')} FC` : '-'}
+                              {line.debit > 0 ? `${line.debit.toLocaleString('fr-FR')} CDF` : '-'}
                             </td>
                             <td className="py-1.5 px-2 text-right font-extrabold text-purple-700">
-                              {line.credit > 0 ? `${line.credit.toLocaleString('fr-FR')} FC` : '-'}
+                              {line.credit > 0 ? `${line.credit.toLocaleString('fr-FR')} CDF` : '-'}
                             </td>
                           </tr>
                         ))}
@@ -651,7 +651,7 @@ export const JournalEntries: React.FC = () => {
                       <span className="text-[11px] text-slate-500">
                         Total équilibré :{' '}
                         <strong className="text-slate-900">
-                          {posEntry.totalDebit.toLocaleString('fr-FR')} FC
+                          {posEntry.totalDebit.toLocaleString('fr-FR')} CDF
                         </strong>
                       </span>
                     </div>
@@ -674,15 +674,15 @@ export const JournalEntries: React.FC = () => {
         )}
       </div>
 
-      {/* Convertisseur Rapide Pièce USD -> Écriture FC (CDF) */}
+      {/* Convertisseur Rapide Pièce USD -> Écriture CDF (CDF) */}
       <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 rounded-2xl p-4 sm:p-5 text-white shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-extrabold text-amber-300 uppercase tracking-wider">
             <Calculator className="w-4 h-4" />
-            <span>Assistant de Conversion Comptable (Pièce en USD $ → Écriture Légale en FC)</span>
+            <span>Assistant de Conversion Comptable (Pièce en USD $ → Écriture Légale en CDF)</span>
           </div>
           <p className="text-xs text-slate-300">
-            Lorsqu'une facture ou opération commerciale est reçue en Dollars ($), convertissez-la instantanément en Francs Congolais (FC) au cours du jour pour passer l'écriture.
+            Lorsqu'une facture ou opération commerciale est reçue en Dollars ($), convertissez-la instantanément en Francs Congolais (CDF) au cours du jour pour passer l'écriture.
           </p>
         </div>
 
@@ -716,7 +716,7 @@ export const JournalEntries: React.FC = () => {
               Contre-valeur Légale (CDF)
             </span>
             <span className="text-sm font-black text-white">
-              {convertedCdfPreview.toLocaleString('fr-FR')} FC
+              {convertedCdfPreview.toLocaleString('fr-FR')} CDF
             </span>
           </div>
 
@@ -726,12 +726,12 @@ export const JournalEntries: React.FC = () => {
             className="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 transition shadow-xs"
           >
             <ArrowRightLeft className="w-3.5 h-3.5" />
-            <span>Injecter en FC dans l'écriture</span>
+            <span>Injecter en CDF dans l'écriture</span>
           </button>
         </div>
       </div>
 
-      {/* Formulaire de Saisie Manuelle d'Écriture en FC */}
+      {/* Formulaire de Saisie Manuelle d'Écriture en CDF */}
       <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
@@ -740,7 +740,7 @@ export const JournalEntries: React.FC = () => {
             </div>
             <div>
               <h3 className="font-extrabold text-sm text-slate-900">
-                Bordereau de Saisie Comptable Manuelle (Montants en Francs Congolais - FC)
+                Bordereau de Saisie Comptable Manuelle (Montants en Francs Congolais - CDF)
               </h3>
               <p className="text-xs text-slate-400">
                 Renseignez l'en-tête et les lignes de débit/crédit en monnaie nationale (CDF)
@@ -748,7 +748,7 @@ export const JournalEntries: React.FC = () => {
             </div>
           </div>
 
-          {/* Badge d'équilibre instantané en FC */}
+          {/* Badge d'équilibre instantané en CDF */}
           <div
             className={`px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-2 border ${
               isBalanced
@@ -760,14 +760,14 @@ export const JournalEntries: React.FC = () => {
               <>
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 <span>
-                  Écriture équilibrée : {sumDebit.toLocaleString('fr-FR')} FC (≈ $
+                  Écriture équilibrée : {sumDebit.toLocaleString('fr-FR')} CDF (≈ $
                   {(sumDebit / bccRate).toLocaleString('en-US', { maximumFractionDigits: 2 })})
                 </span>
               </>
             ) : (
               <>
                 <AlertTriangle className="w-4 h-4 text-rose-600" />
-                <span>Déséquilibre : {balanceDifference.toLocaleString('fr-FR')} FC</span>
+                <span>Déséquilibre : {balanceDifference.toLocaleString('fr-FR')} CDF</span>
               </>
             )}
           </div>
@@ -820,7 +820,7 @@ export const JournalEntries: React.FC = () => {
               <input
                 type="text"
                 required
-                placeholder="Ex: Facture Vente Client Gombe (en FC)"
+                placeholder="Ex: Facture Vente Client Gombe (en CDF)"
                 value={entryLabel}
                 onChange={(e) => setEntryLabel(e.target.value)}
                 className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-hidden font-bold"
@@ -828,11 +828,11 @@ export const JournalEntries: React.FC = () => {
             </div>
           </div>
 
-          {/* Tableau des lignes d'écritures en FC */}
+          {/* Tableau des lignes d'écritures en CDF */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="font-extrabold uppercase text-[11px] text-slate-500 tracking-wider">
-                Lignes d'écritures en Partie Double — Montants en Francs Congolais (FC / CDF) :
+                Lignes d'écritures en Partie Double — Montants en Francs Congolais (CDF) :
               </span>
               <button
                 type="button"
@@ -850,8 +850,8 @@ export const JournalEntries: React.FC = () => {
                   <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
                     <th className="py-2.5 px-3 w-64">Compte Général SYSCOHADA</th>
                     <th className="py-2.5 px-3">Libellé spécifique (optionnel)</th>
-                    <th className="py-2.5 px-3 w-44 text-right">Débit (FC / CDF)</th>
-                    <th className="py-2.5 px-3 w-44 text-right">Crédit (FC / CDF)</th>
+                    <th className="py-2.5 px-3 w-44 text-right">Débit (CDF)</th>
+                    <th className="py-2.5 px-3 w-44 text-right">Crédit (CDF)</th>
                     <th className="py-2.5 px-2 w-12 text-center"></th>
                   </tr>
                 </thead>
@@ -893,7 +893,7 @@ export const JournalEntries: React.FC = () => {
                             className="w-full p-2 pr-9 bg-white border border-slate-200 rounded-xl text-right font-black text-slate-900 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
                           />
                           <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">
-                            FC
+                            CDF
                           </span>
                         </div>
                       </td>
@@ -909,7 +909,7 @@ export const JournalEntries: React.FC = () => {
                             className="w-full p-2 pr-9 bg-white border border-slate-200 rounded-xl text-right font-black text-slate-900 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
                           />
                           <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">
-                            FC
+                            CDF
                           </span>
                         </div>
                       </td>
@@ -926,19 +926,19 @@ export const JournalEntries: React.FC = () => {
                     </tr>
                   ))}
 
-                  {/* Ligne Totaux & Équilibre en FC + Contre-valeur USD */}
+                  {/* Ligne Totaux & Équilibre en CDF + Contre-valeur USD */}
                   <tr className="bg-slate-50 font-black text-sm text-slate-900">
                     <td colSpan={2} className="py-3 px-4 text-right uppercase text-xs">
-                      Totaux de la pièce (Monnaie Nationale FC) :
+                      Totaux de la pièce (Monnaie Nationale CDF) :
                     </td>
                     <td className="py-3 px-3 text-right text-blue-700">
-                      <div>{sumDebit.toLocaleString('fr-FR')} FC</div>
+                      <div>{sumDebit.toLocaleString('fr-FR')} CDF</div>
                       <div className="text-[10px] font-semibold text-slate-400">
                         ≈ ${(sumDebit / bccRate).toLocaleString('en-US', { maximumFractionDigits: 2 })} USD
                       </div>
                     </td>
                     <td className="py-3 px-3 text-right text-purple-700">
-                      <div>{sumCredit.toLocaleString('fr-FR')} FC</div>
+                      <div>{sumCredit.toLocaleString('fr-FR')} CDF</div>
                       <div className="text-[10px] font-semibold text-slate-400">
                         ≈ ${(sumCredit / bccRate).toLocaleString('en-US', { maximumFractionDigits: 2 })} USD
                       </div>
@@ -956,13 +956,13 @@ export const JournalEntries: React.FC = () => {
               {isBalanced ? (
                 <span className="text-emerald-700 font-bold flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" />
-                  Prêt pour comptabilisation définitive en Francs Congolais (FC) au Grand Livre.
+                  Prêt pour comptabilisation définitive en Francs Congolais (CDF) au Grand Livre.
                 </span>
               ) : (
                 <span className="text-rose-700 font-bold flex items-center gap-1.5">
                   <AlertTriangle className="w-4 h-4" />
-                  Veuillez équilibrer l'écriture en FC pour pouvoir l'enregistrer (Écart :{' '}
-                  {balanceDifference.toLocaleString('fr-FR')} FC).
+                  Veuillez équilibrer l'écriture en CDF pour pouvoir l'enregistrer (Écart :{' '}
+                  {balanceDifference.toLocaleString('fr-FR')} CDF).
                 </span>
               )}
             </div>
@@ -973,18 +973,18 @@ export const JournalEntries: React.FC = () => {
               className="w-full sm:w-auto px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-colors"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>Valider & Comptabiliser l'Écriture en FC</span>
+              <span>Valider & Comptabiliser l'Écriture en CDF</span>
             </button>
           </div>
         </form>
       </div>
 
-      {/* Historique des Écritures en Francs Congolais (FC) */}
+      {/* Historique des Écritures en Francs Congolais (CDF) */}
       <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div>
             <h3 className="font-extrabold text-sm text-slate-900">
-              Livre-Journal Général en Francs Congolais (FC / CDF) & Pièces Justificatives
+              Livre-Journal Général en Francs Congolais (CDF) & Pièces Justificatives
             </h3>
             <p className="text-xs text-slate-400">
               Toutes les écritures validées (manuellement par le Comptable ou automatiquement à 00h00) avec accès direct au reçu POS justificatif.
@@ -1001,8 +1001,8 @@ export const JournalEntries: React.FC = () => {
                 <th className="py-2.5 px-3">Journal</th>
                 <th className="py-2.5 px-3">Libellé & Validation</th>
                 <th className="py-2.5 px-3">Pièce Justificative</th>
-                <th className="py-2.5 px-3 text-right">Montant Débit (FC)</th>
-                <th className="py-2.5 px-3 text-right">Montant Crédit (FC)</th>
+                <th className="py-2.5 px-3 text-right">Montant Débit (CDF)</th>
+                <th className="py-2.5 px-3 text-right">Montant Crédit (CDF)</th>
                 <th className="py-2.5 px-3">Statut</th>
                 <th className="py-2.5 px-3 text-right">Procédure</th>
               </tr>
@@ -1049,10 +1049,10 @@ export const JournalEntries: React.FC = () => {
                     )}
                   </td>
                   <td className="py-3 px-3 text-right font-black text-slate-900 whitespace-nowrap">
-                    {entry.totalDebit.toLocaleString('fr-FR')} FC
+                    {entry.totalDebit.toLocaleString('fr-FR')} CDF
                   </td>
                   <td className="py-3 px-3 text-right font-black text-slate-900 whitespace-nowrap">
-                    {entry.totalCredit.toLocaleString('fr-FR')} FC
+                    {entry.totalCredit.toLocaleString('fr-FR')} CDF
                   </td>
                   <td className="py-3 px-3">
                     <span
@@ -1200,11 +1200,11 @@ export const JournalEntries: React.FC = () => {
               </div>
               <div className="flex justify-between text-[11px] text-slate-500">
                 <span>Taux de conversion appliqué (BCC) :</span>
-                <span>1 $ = {selectedPosReceiptModal.bccExchangeRate.toLocaleString('fr-FR')} FC</span>
+                <span>1 $ = {selectedPosReceiptModal.bccExchangeRate.toLocaleString('fr-FR')} CDF</span>
               </div>
               <div className="flex justify-between text-sm font-black text-blue-700 pt-1 border-t border-slate-200">
-                <span>Montant Écriture Légale (FC / CDF) :</span>
-                <span>{selectedPosReceiptModal.totalCdf.toLocaleString('fr-FR')} FC</span>
+                <span>Montant Écriture Légale (CDF) :</span>
+                <span>{selectedPosReceiptModal.totalCdf.toLocaleString('fr-FR')} CDF</span>
               </div>
             </div>
 

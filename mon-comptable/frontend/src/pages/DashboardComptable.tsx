@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import {
   Eye,
   EyeOff,
@@ -17,12 +17,17 @@ import {
   TrendingUp,
   Palette,
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   getStoredBccExchangeRate,
   subscribeToBccRateUpdates,
 } from '../data/accountingMockData';
+import {
+  PresenceMember,
+  getCompanyPresenceList,
+  subscribeToPresence,
+} from '../utils/presenceTracker';
 
 interface ActivityRow {
   id: string;
@@ -116,11 +121,17 @@ const MiniSparkline: React.FC<{ points: number[] }> = ({ points }) => {
 export const DashboardComptable: React.FC = () => {
   const { user, activeCompany, activeEstablishment, activeBranding } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [hideAmounts, setHideAmounts] = useState(false);
   const [copiedUid, setCopiedUid] = useState(false);
   const [activeTab, setActiveTab] = useState<'ALL' | 'POS' | 'DEPENSE'>('ALL');
   const [bccRate, setBccRate] = useState<number>(getStoredBccExchangeRate);
+
+  const companyDomain = activeCompany.email?.split('@')[1] || 'monxy.cd';
+  const [presenceMembers, setPresenceMembers] = useState<PresenceMember[]>(() =>
+    getCompanyPresenceList(activeCompany.id, companyDomain, user, location.pathname)
+  );
 
   useEffect(() => {
     const unsubscribe = subscribeToBccRateUpdates((meta) => {
@@ -128,6 +139,18 @@ export const DashboardComptable: React.FC = () => {
     });
     return unsubscribe;
   }, []);
+
+  useEffect(() => {
+    const refreshPresence = () => {
+      setPresenceMembers(
+        getCompanyPresenceList(activeCompany.id, companyDomain, user, location.pathname)
+      );
+    };
+    refreshPresence();
+    return subscribeToPresence(refreshPresence);
+  }, [activeCompany.id, companyDomain, user, location.pathname]);
+
+  const onlineCount = presenceMembers.filter((m) => m.isOnline).length;
 
   const monthlyRevenue = activeCompany.stats.monthlyRevenue || 39740;
   const monthlyExpenses = activeCompany.stats.monthlyExpenses || 14600;
@@ -143,8 +166,8 @@ export const DashboardComptable: React.FC = () => {
   };
 
   const formatFc = (usd: number) => {
-    if (hideAmounts) return '•••••••• FC';
-    return `${Math.round(usd * bccRate).toLocaleString('fr-FR')} FC`;
+    if (hideAmounts) return '•••••••• CDF';
+    return `${Math.round(usd * bccRate).toLocaleString('fr-FR')} CDF`;
   };
 
   const handleCopyCode = () => {
@@ -188,12 +211,16 @@ export const DashboardComptable: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3.5">
             {activeBranding.logoUrl ? (
-              <img
-                src={activeBranding.logoUrl}
-                alt={activeBranding.workspaceName}
-                className="w-12 h-12 rounded-full object-cover border-2 shadow-2xs shrink-0"
+              <div
+                className="h-12 sm:h-14 max-w-[160px] px-2 rounded-xl bg-white border-2 shadow-2xs flex items-center justify-center overflow-hidden shrink-0"
                 style={{ borderColor: activeBranding.primaryColor }}
-              />
+              >
+                <img
+                  src={activeBranding.logoUrl}
+                  alt={activeBranding.workspaceName}
+                  className="max-h-10 sm:max-h-12 max-w-[144px] w-auto h-auto object-contain"
+                />
+              </div>
             ) : (
               <div
                 className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-xs"
@@ -278,7 +305,7 @@ export const DashboardComptable: React.FC = () => {
           <div className="bg-[#F8F9FB] rounded-xl border border-slate-200/80 px-3.5 py-2.5">
             <p className="text-[10px] text-slate-400 font-medium">Taux BCC Live</p>
             <p className="text-xs font-semibold text-slate-800 mt-0.5 truncate">
-              1 $ = {bccRate.toLocaleString('fr-FR')} FC
+              1 $ = {bccRate.toLocaleString('fr-FR')} CDF
             </p>
           </div>
 
@@ -381,7 +408,7 @@ export const DashboardComptable: React.FC = () => {
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-slate-900">Engager une Dépense</p>
                       <p className="text-[11px] text-slate-500 truncate">
-                        Bon de Sortie transmis au Comptable en FC
+                        Bon de Sortie transmis au Comptable en CDF
                       </p>
                     </div>
                   </div>
@@ -490,6 +517,71 @@ export const DashboardComptable: React.FC = () => {
 
         {/* ==================== COLONNE DROITE (4 COLS) ==================== */}
         <div className="lg:col-span-4 space-y-4">
+          {/* Carte 0 : Présence Équipe en Temps Réel */}
+          <div className="bg-[#F4F5F7] rounded-2xl border border-slate-200/80 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                </span>
+                <h2 className="text-xs font-bold text-slate-900">Équipe connectée</h2>
+              </div>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-emerald-700">
+                {onlineCount}/{presenceMembers.length} en ligne
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              {presenceMembers.map((member) => (
+                <div
+                  key={member.id}
+                  className="bg-white rounded-xl border border-slate-200/70 px-3 py-2 flex items-center justify-between gap-2"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="relative shrink-0">
+                      <span
+                        className={`w-7 h-7 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                          member.isOnline
+                            ? 'bg-slate-900 text-white'
+                            : 'bg-slate-200 text-slate-500'
+                        }`}
+                      >
+                        {member.initials}
+                      </span>
+                      <span
+                        className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white ${
+                          member.isOnline ? 'bg-emerald-500' : 'bg-slate-300'
+                        }`}
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-bold text-slate-900 truncate">
+                        {member.name}
+                        {member.isCurrentUser && (
+                          <span className="ml-1 text-[10px] font-semibold text-emerald-600">(Vous)</span>
+                        )}
+                      </p>
+                      <p className="text-[10px] text-slate-500 truncate">
+                        {member.roleLabel} • {member.isOnline ? member.currentModule : member.lastSeenLabel}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span
+                    className={`text-[9px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                      member.isOnline
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'bg-slate-100 text-slate-400'
+                    }`}
+                  >
+                    {member.isOnline ? 'En ligne' : 'Hors ligne'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* Carte 1 : Synthèse Exercice ("VIP Lv. 0" style) */}
           <div className="bg-[#F4F5F7] rounded-2xl border border-slate-200/80 p-4 space-y-3.5">
             <div className="flex items-center justify-between">
@@ -574,7 +666,7 @@ export const DashboardComptable: React.FC = () => {
               <div className="bg-white rounded-xl border border-slate-200/70 p-3 space-y-1">
                 <p className="text-[11px] font-semibold text-slate-800 flex items-center gap-1.5">
                   <Coins className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                  <span>Taux BCC synchronisé : 1 $ = {bccRate.toLocaleString('fr-FR')} FC</span>
+                  <span>Taux BCC synchronisé : 1 $ = {bccRate.toLocaleString('fr-FR')} CDF</span>
                 </p>
                 <p className="text-[10px] text-slate-400 text-right">Temps réel</p>
               </div>

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+﻿import React, { useState, useRef, useEffect } from 'react';
 import {
   Search,
   Plus,
@@ -64,7 +64,7 @@ const SUGGESTIONS = [
   'Fais-moi un rapport détaillé de la comptabilité de l’entreprise en PDF, Word et Excel.',
   'Donne-moi un rapport concis de la situation financière actuelle.',
   'Génère une facture normalisée DGI RDC pour ETS Congo Tech de 2 400 USD en PDF, Word et Excel.',
-  'Prépare le Journal Général et la Balance comptable SYSCOHADA en FC pour export Excel et PDF.',
+  'Prépare le Journal Général et la Balance comptable SYSCOHADA en CDF pour export Excel et PDF.',
   'Établis le Bilan et le Compte de Résultat SYSCOHADA de l’exercice en cours.',
 ];
 
@@ -92,14 +92,14 @@ export const AiAssistant: React.FC = () => {
           id: 'm-2',
           role: 'assistant',
           timestamp: '09:39',
-          content: `Bien sûr ! Je suis connecté en temps réel aux données de ${activeCompany.tradeName} (Taux BCC : 1 $ = ${getStoredBccExchangeRate().toLocaleString('fr-FR')} FC). Demandez-moi par texte ou par audio une facture, le journal, la balance, le bilan ou un rapport détaillé / concis.`,
+          content: `Bien sûr ! Je suis connecté en temps réel aux données de ${activeCompany.tradeName} (Taux BCC : 1 $ = ${getStoredBccExchangeRate().toLocaleString('fr-FR')} CDF). Demandez-moi par texte ou par audio une facture, le journal, la balance, le bilan ou un rapport détaillé / concis.`,
         },
       ],
     },
     {
       id: 'conv-2',
       title: 'Facturation Clients',
-      subtitle: 'Factures normalisées DGI RDC en USD & FC',
+      subtitle: 'Factures normalisées DGI RDC en USD & CDF',
       avatarLetter: 'F',
       avatarBg: '#EC4899',
       updatedAt: '30s',
@@ -126,7 +126,7 @@ export const AiAssistant: React.FC = () => {
           id: 'm-31',
           role: 'assistant',
           timestamp: '09:15',
-          content: `Je peux compiler votre Journal Général, votre Balance Générale et votre Bilan SYSCOHADA en Franc Congolais (FC).`,
+          content: `Je peux compiler votre Journal Général, votre Balance Générale et votre Bilan SYSCOHADA en Franc Congolais (CDF).`,
         },
       ],
     },
@@ -194,21 +194,21 @@ export const AiAssistant: React.FC = () => {
         bccRate,
         summaryPoints: [
           `Client : ETS Congo Tech Distribution (Kinshasa Gombe)`,
-          `Devise : Dollar Américain ($ USD) + Contre-valeur légale en Franc Congolais (FC)`,
-          `Net à payer : $2,784.00 USD TTC (${Math.round(2784 * bccRate).toLocaleString('fr-FR')} FC)`,
+          `Devise : Dollar Américain ($ USD) + Contre-valeur légale en Franc Congolais (CDF)`,
+          `Net à payer : $2,784.00 USD TTC (${Math.round(2784 * bccRate).toLocaleString('fr-FR')} CDF)`,
         ],
-        tableHeaders: ['Désignation', 'Qté', 'P.U (USD)', 'Total HT (USD)', 'Contre-valeur (FC)'],
+        tableHeaders: ['Désignation', 'Qté', 'P.U (USD)', 'Total HT (USD)', 'Contre-valeur (CDF)'],
         tableRows: [
-          ['Terminal Tactile TaixunPOS 15.6" Core i5', '3', '$680.00', '$2,040.00', `${Math.round(2040 * bccRate).toLocaleString('fr-FR')} FC`],
-          ['Forfait Installation, Paramétrage & Formation', '3', '$120.00', '$360.00', `${Math.round(360 * bccRate).toLocaleString('fr-FR')} FC`],
-          ['Sous-Total HT', '', '', '$2,400.00', `${Math.round(2400 * bccRate).toLocaleString('fr-FR')} FC`],
-          ['TVA DGI RDC (16%)', '', '', '$384.00', `${Math.round(384 * bccRate).toLocaleString('fr-FR')} FC`],
-          ['TOTAL NET À PAYER TTC', '', '', '$2,784.00', `${Math.round(2784 * bccRate).toLocaleString('fr-FR')} FC`],
+          ['Terminal Tactile TaixunPOS 15.6" Core i5', '3', '$680.00', '$2,040.00', `${Math.round(2040 * bccRate).toLocaleString('fr-FR')} CDF`],
+          ['Forfait Installation, Paramétrage & Formation', '3', '$120.00', '$360.00', `${Math.round(360 * bccRate).toLocaleString('fr-FR')} CDF`],
+          ['Sous-Total HT', '', '', '$2,400.00', `${Math.round(2400 * bccRate).toLocaleString('fr-FR')} CDF`],
+          ['TVA DGI RDC (16%)', '', '', '$384.00', `${Math.round(384 * bccRate).toLocaleString('fr-FR')} CDF`],
+          ['TOTAL NET À PAYER TTC', '', '', '$2,784.00', `${Math.round(2784 * bccRate).toLocaleString('fr-FR')} CDF`],
         ],
         footerNote: `Règlement accepté par Cash USD, M-Pesa, Orange Money, Airtel Money ou Virement.`,
       };
       return {
-        content: `J’ai généré la Facture Normalisée N° FAC-2026-${docId} pour ${activeCompany.tradeName} (TVA 16% incluse, taux BCC ${bccRate.toLocaleString('fr-FR')} FC/$). Téléchargez-la en PDF, Word ou Excel ci-dessous.`,
+        content: `J’ai généré la Facture Normalisée N° FAC-2026-${docId} pour ${activeCompany.tradeName} (TVA 16% incluse, taux BCC ${bccRate.toLocaleString('fr-FR')} CDF/$). Téléchargez-la en PDF, Word ou Excel ci-dessous.`,
         document: doc,
       };
     }
@@ -225,17 +225,17 @@ export const AiAssistant: React.FC = () => {
         generatedAt: nowStr,
         bccRate,
         summaryPoints: [
-          `Chiffre d’affaires : $${revenueUsd.toLocaleString('en-US')} USD (${Math.round(revenueUsd * bccRate).toLocaleString('fr-FR')} FC)`,
+          `Chiffre d’affaires : $${revenueUsd.toLocaleString('en-US')} USD (${Math.round(revenueUsd * bccRate).toLocaleString('fr-FR')} CDF)`,
           `Charges & dépenses : $${expensesUsd.toLocaleString('en-US')} USD`,
           `Résultat net estimé : $${netUsd.toLocaleString('en-US')} USD — Marge ${marginPct}%`,
           `Trésorerie disponible : $${cashUsd.toLocaleString('en-US')} USD`,
         ],
-        tableHeaders: ['Indicateur Clé', 'Montant (USD)', 'Contre-valeur (FC)', 'Appréciation'],
+        tableHeaders: ['Indicateur Clé', 'Montant (USD)', 'Contre-valeur (CDF)', 'Appréciation'],
         tableRows: [
-          ['Chiffre d’Affaires', `$${revenueUsd.toLocaleString('en-US')}`, `${Math.round(revenueUsd * bccRate).toLocaleString('fr-FR')} FC`, 'En hausse (+12%)'],
-          ['Dépenses & Charges', `$${expensesUsd.toLocaleString('en-US')}`, `${Math.round(expensesUsd * bccRate).toLocaleString('fr-FR')} FC`, 'Maîtrisées'],
-          ['Résultat Net', `$${netUsd.toLocaleString('en-US')}`, `${Math.round(netUsd * bccRate).toLocaleString('fr-FR')} FC`, `Marge ${marginPct}%`],
-          ['Trésorerie Disponible', `$${cashUsd.toLocaleString('en-US')}`, `${Math.round(cashUsd * bccRate).toLocaleString('fr-FR')} FC`, 'Saine'],
+          ['Chiffre d’Affaires', `$${revenueUsd.toLocaleString('en-US')}`, `${Math.round(revenueUsd * bccRate).toLocaleString('fr-FR')} CDF`, 'En hausse (+12%)'],
+          ['Dépenses & Charges', `$${expensesUsd.toLocaleString('en-US')}`, `${Math.round(expensesUsd * bccRate).toLocaleString('fr-FR')} CDF`, 'Maîtrisées'],
+          ['Résultat Net', `$${netUsd.toLocaleString('en-US')}`, `${Math.round(netUsd * bccRate).toLocaleString('fr-FR')} CDF`, `Marge ${marginPct}%`],
+          ['Trésorerie Disponible', `$${cashUsd.toLocaleString('en-US')}`, `${Math.round(cashUsd * bccRate).toLocaleString('fr-FR')} CDF`, 'Saine'],
         ],
         footerNote: `Rapport exécutif concis prêt pour la Direction Générale.`,
       };
@@ -251,8 +251,8 @@ export const AiAssistant: React.FC = () => {
         e.date.substring(0, 10),
         e.journalCode,
         e.label,
-        `${e.totalDebit.toLocaleString('fr-FR')} FC`,
-        `${e.totalCredit.toLocaleString('fr-FR')} FC`,
+        `${e.totalDebit.toLocaleString('fr-FR')} CDF`,
+        `${e.totalCredit.toLocaleString('fr-FR')} CDF`,
         e.status === 'VALIDATED' ? 'Validé' : 'En attente (00h00)',
       ]);
       const doc: AiGeneratedDocument = {
@@ -260,8 +260,8 @@ export const AiAssistant: React.FC = () => {
         type: lower.includes('balance') ? 'BALANCE' : 'JOURNAL',
         title: lower.includes('balance')
           ? `Balance Générale SYSCOHADA — ${activeCompany.tradeName}`
-          : `Journal Général Comptable (FC) — ${activeCompany.tradeName}`,
-        subtitle: `Tenue légale en Franc Congolais (FC) • 1 $ = ${bccRate.toLocaleString('fr-FR')} FC`,
+          : `Journal Général Comptable (CDF) — ${activeCompany.tradeName}`,
+        subtitle: `Tenue légale en Franc Congolais (CDF) • 1 $ = ${bccRate.toLocaleString('fr-FR')} CDF`,
         companyName: activeCompany.tradeName,
         companyTaxId: activeCompany.taxId,
         companyAddress: `${activeCompany.address}, ${activeCompany.city}`,
@@ -271,15 +271,15 @@ export const AiAssistant: React.FC = () => {
           `${entries.length} écritures équilibrées en base (Débit = Crédit)`,
           `Liaison Caisse POS → Comptabilité avec validation auto à 00h00`,
         ],
-        tableHeaders: ['N° Écriture', 'Date', 'Journal', 'Libellé', 'Débit (FC)', 'Crédit (FC)', 'Statut'],
+        tableHeaders: ['N° Écriture', 'Date', 'Journal', 'Libellé', 'Débit (CDF)', 'Crédit (CDF)', 'Statut'],
         tableRows:
           sampleRows.length > 0
             ? sampleRows
-            : [['ECR-2026-001', '2026-11-30', 'VT', 'Ventes comptoir du jour', '2 261 000 FC', '2 261 000 FC', 'Validé']],
+            : [['ECR-2026-001', '2026-11-30', 'VT', 'Ventes comptoir du jour', '2 261 000 CDF', '2 261 000 CDF', 'Validé']],
         footerNote: `Extrait officiel certifié équilibré en partie double (SYSCOHADA).`,
       };
       return {
-        content: `J’ai compilé les ${entries.length} écritures comptables en Franc Congolais (FC). Vous pouvez exporter le document en PDF, Word ou Excel.`,
+        content: `J’ai compilé les ${entries.length} écritures comptables en Franc Congolais (CDF). Vous pouvez exporter le document en PDF, Word ou Excel.`,
         document: doc,
       };
     }
@@ -296,21 +296,21 @@ export const AiAssistant: React.FC = () => {
         generatedAt: nowStr,
         bccRate,
         summaryPoints: [
-          `Produits (Classe 7) : ${Math.round(revenueUsd * bccRate).toLocaleString('fr-FR')} FC`,
-          `Charges (Classe 6) : ${Math.round(expensesUsd * bccRate).toLocaleString('fr-FR')} FC`,
-          `Résultat Net : ${Math.round(netUsd * bccRate).toLocaleString('fr-FR')} FC (Marge ${marginPct}%)`,
+          `Produits (Classe 7) : ${Math.round(revenueUsd * bccRate).toLocaleString('fr-FR')} CDF`,
+          `Charges (Classe 6) : ${Math.round(expensesUsd * bccRate).toLocaleString('fr-FR')} CDF`,
+          `Résultat Net : ${Math.round(netUsd * bccRate).toLocaleString('fr-FR')} CDF (Marge ${marginPct}%)`,
         ],
-        tableHeaders: ['Poste SYSCOHADA', 'Classe', 'Montant (USD)', 'Montant Légal (FC)'],
+        tableHeaders: ['Poste SYSCOHADA', 'Classe', 'Montant (USD)', 'Montant Légal (CDF)'],
         tableRows: [
-          ['Ventes & Prestations', 'Classe 7', `$${revenueUsd.toLocaleString('en-US')}`, `${Math.round(revenueUsd * bccRate).toLocaleString('fr-FR')} FC`],
-          ['Achats & Charges Externes', 'Classe 6', `$${expensesUsd.toLocaleString('en-US')}`, `${Math.round(expensesUsd * bccRate).toLocaleString('fr-FR')} FC`],
-          ['Trésorerie Actif', 'Classe 5', `$${cashUsd.toLocaleString('en-US')}`, `${Math.round(cashUsd * bccRate).toLocaleString('fr-FR')} FC`],
-          ['RÉSULTAT NET', 'Compte 131', `$${netUsd.toLocaleString('en-US')}`, `${Math.round(netUsd * bccRate).toLocaleString('fr-FR')} FC`],
+          ['Ventes & Prestations', 'Classe 7', `$${revenueUsd.toLocaleString('en-US')}`, `${Math.round(revenueUsd * bccRate).toLocaleString('fr-FR')} CDF`],
+          ['Achats & Charges Externes', 'Classe 6', `$${expensesUsd.toLocaleString('en-US')}`, `${Math.round(expensesUsd * bccRate).toLocaleString('fr-FR')} CDF`],
+          ['Trésorerie Actif', 'Classe 5', `$${cashUsd.toLocaleString('en-US')}`, `${Math.round(cashUsd * bccRate).toLocaleString('fr-FR')} CDF`],
+          ['RÉSULTAT NET', 'Compte 131', `$${netUsd.toLocaleString('en-US')}`, `${Math.round(netUsd * bccRate).toLocaleString('fr-FR')} CDF`],
         ],
         footerNote: `États financiers générés conformément au Plan Comptable SYSCOHADA Révisé.`,
       };
       return {
-        content: `Votre Bilan & Compte de Résultat SYSCOHADA est prêt (Résultat net : $${netUsd.toLocaleString('en-US')} / ${Math.round(netUsd * bccRate).toLocaleString('fr-FR')} FC).`,
+        content: `Votre Bilan & Compte de Résultat SYSCOHADA est prêt (Résultat net : $${netUsd.toLocaleString('en-US')} / ${Math.round(netUsd * bccRate).toLocaleString('fr-FR')} CDF).`,
         document: doc,
       };
     }
@@ -327,16 +327,16 @@ export const AiAssistant: React.FC = () => {
       bccRate,
       summaryPoints: [
         `Établissement : ${activeEstablishment.name} (${activeCompany.sectorLabel})`,
-        `Chiffre d’affaires : $${revenueUsd.toLocaleString('en-US')} (${Math.round(revenueUsd * bccRate).toLocaleString('fr-FR')} FC)`,
-        `Dépenses & sorties : $${expensesUsd.toLocaleString('en-US')} (${Math.round(expensesUsd * bccRate).toLocaleString('fr-FR')} FC)`,
+        `Chiffre d’affaires : $${revenueUsd.toLocaleString('en-US')} (${Math.round(revenueUsd * bccRate).toLocaleString('fr-FR')} CDF)`,
+        `Dépenses & sorties : $${expensesUsd.toLocaleString('en-US')} (${Math.round(expensesUsd * bccRate).toLocaleString('fr-FR')} CDF)`,
         `Résultat net : $${netUsd.toLocaleString('en-US')} (Marge ${marginPct}%) • ${entries.length} écritures`,
       ],
-      tableHeaders: ['Section', 'Indicateur', 'Valeur USD', 'Contre-valeur FC', 'Statut'],
+      tableHeaders: ['Section', 'Indicateur', 'Valeur USD', 'Contre-valeur CDF', 'Statut'],
       tableRows: [
-        ['Revenus', 'Ventes POS & Factures', `$${revenueUsd.toLocaleString('en-US')}`, `${Math.round(revenueUsd * bccRate).toLocaleString('fr-FR')} FC`, 'Conforme'],
-        ['Charges', 'Dépenses & Sorties Caisse', `$${expensesUsd.toLocaleString('en-US')}`, `${Math.round(expensesUsd * bccRate).toLocaleString('fr-FR')} FC`, 'Justifié'],
-        ['Rentabilité', `Résultat Net (${marginPct}%)`, `$${netUsd.toLocaleString('en-US')}`, `${Math.round(netUsd * bccRate).toLocaleString('fr-FR')} FC`, 'Positif'],
-        ['Liquidités', 'Trésorerie Disponible', `$${cashUsd.toLocaleString('en-US')}`, `${Math.round(cashUsd * bccRate).toLocaleString('fr-FR')} FC`, 'Disponible'],
+        ['Revenus', 'Ventes POS & Factures', `$${revenueUsd.toLocaleString('en-US')}`, `${Math.round(revenueUsd * bccRate).toLocaleString('fr-FR')} CDF`, 'Conforme'],
+        ['Charges', 'Dépenses & Sorties Caisse', `$${expensesUsd.toLocaleString('en-US')}`, `${Math.round(expensesUsd * bccRate).toLocaleString('fr-FR')} CDF`, 'Justifié'],
+        ['Rentabilité', `Résultat Net (${marginPct}%)`, `$${netUsd.toLocaleString('en-US')}`, `${Math.round(netUsd * bccRate).toLocaleString('fr-FR')} CDF`, 'Positif'],
+        ['Liquidités', 'Trésorerie Disponible', `$${cashUsd.toLocaleString('en-US')}`, `${Math.round(cashUsd * bccRate).toLocaleString('fr-FR')} CDF`, 'Disponible'],
       ],
       footerNote: `Rapport comptable détaillé généré par l'Assistant IA.`,
     };
@@ -556,7 +556,7 @@ export const AiAssistant: React.FC = () => {
           <span>text</span>
           <span className="text-slate-300 font-normal">|</span>
           <span className="text-xs font-semibold text-slate-500 hidden sm:inline">
-            Assistant IA {activeCompany.tradeName}
+            Mon comptable • {activeCompany.tradeName}
           </span>
         </div>
 
@@ -759,7 +759,7 @@ export const AiAssistant: React.FC = () => {
                   <div className={`max-w-[82%] sm:max-w-[74%] space-y-1 ${isUser ? 'items-end flex flex-col' : ''}`}>
                     <div className="flex items-center gap-1.5 text-[11px] text-slate-400 px-1">
                       <span className="font-semibold text-slate-600">
-                        {isUser ? activeSession.title : 'Agent IA'}
+                        {isUser ? activeSession.title : 'Mon comptable'}
                       </span>
                       <span>{msg.timestamp}</span>
                     </div>
@@ -817,7 +817,7 @@ export const AiAssistant: React.FC = () => {
                               className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-[11px] font-bold inline-flex items-center gap-1 transition"
                             >
                               <FileSpreadsheet className="w-3 h-3 text-emerald-700" />
-                              <span>Excel (.xls)</span>
+                              <span>Excel (.csv)</span>
                             </button>
                           </div>
                         </div>
@@ -839,7 +839,7 @@ export const AiAssistant: React.FC = () => {
 
             {isThinking && (
               <div className="flex justify-start items-center gap-2 text-xs text-slate-400">
-                <span>Agent IA rédige votre réponse...</span>
+                <span>Mon comptable rédige votre réponse...</span>
               </div>
             )}
 

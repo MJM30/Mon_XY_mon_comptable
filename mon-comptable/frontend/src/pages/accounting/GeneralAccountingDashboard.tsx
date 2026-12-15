@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   BookOpen,
   Scale,
@@ -45,7 +45,7 @@ export const GeneralAccountingDashboard: React.FC = () => {
   const currentYear = fiscalYears.find((fy) => fy.year === '2026') || fiscalYears[0];
   const activePeriod = periods.find((p) => !p.isClosed) || periods[9];
 
-  // Calculs comptables stricts en Franc Congolais (FC / CDF)
+  // Calculs comptables stricts en Franc Congolais (CDF)
   const totalDebits = entries
     .filter((e) => e.status === 'VALIDATED')
     .reduce((acc, e) => acc + e.totalDebit, 0);
@@ -78,7 +78,7 @@ export const GeneralAccountingDashboard: React.FC = () => {
     .reduce((acc, a) => acc + (a.balance || 0), 0);
   const netResult = totalRevenues - totalExpenses;
 
-  const formatFc = (val: number) => `${Math.round(val).toLocaleString('fr-FR')} FC`;
+  const formatFc = (val: number) => `${Math.round(val).toLocaleString('fr-FR')} CDF`;
   const formatUsdEq = (val: number) =>
     `≈ ${(val / bccRate).toLocaleString('fr-FR', { maximumFractionDigits: 0 })} $`;
 
@@ -92,15 +92,15 @@ export const GeneralAccountingDashboard: React.FC = () => {
               Comptabilité Générale • SYSCOHADA Révisé RDC
             </span>
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 uppercase tracking-wider">
-              Monnaie Légale : Franc Congolais (FC / CDF)
+              Monnaie Légale : Franc Congolais (CDF)
             </span>
             <span className="text-xs text-slate-400">• Exercice {currentYear?.year || '2026'}</span>
           </div>
           <h1 className="text-2xl font-black text-slate-900 mt-1">
-            Tableau de Bord Comptable & Partie Double (en FC)
+            Tableau de Bord Comptable & Partie Double (en CDF)
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Conformément à la loi comptable congolaise (SYSCOHADA RDC), toutes les écritures et livres légaux sont tenus en Franc Congolais (FC). Taux BCC appliqué : <strong>1 $ = {bccRate.toLocaleString('fr-FR')} FC</strong>.
+            Conformément à la loi comptable congolaise (SYSCOHADA RDC), toutes les écritures et livres légaux sont tenus en Franc Congolais (CDF). Taux BCC appliqué : <strong>1 $ = {bccRate.toLocaleString('fr-FR')} CDF</strong>.
           </p>
         </div>
 
@@ -110,7 +110,7 @@ export const GeneralAccountingDashboard: React.FC = () => {
             className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-colors"
           >
             <Plus className="w-4 h-4" />
-            <span>Saisir une Écriture (FC)</span>
+            <span>Saisir une Écriture (CDF)</span>
           </Link>
 
           <Link
@@ -140,7 +140,7 @@ export const GeneralAccountingDashboard: React.FC = () => {
           <div>
             <span className="font-extrabold block">
               {isGloballyBalanced
-                ? 'Principe de la partie double respecté en Franc Congolais : Total Débit (FC) = Total Crédit (FC)'
+                ? 'Principe de la partie double respecté en Franc Congolais : Total Débit (CDF) = Total Crédit (CDF)'
                 : 'Attention critique : Déséquilibre comptable détecté !'}
             </span>
             <span className="text-xs opacity-90">
@@ -151,7 +151,7 @@ export const GeneralAccountingDashboard: React.FC = () => {
         </div>
 
         <span className="px-3 py-1 rounded-xl font-black text-xs bg-white/80 shadow-2xs self-start sm:self-auto">
-          Écart : {Math.round(totalDebits - totalCredits).toLocaleString('fr-FR')} FC
+          Écart : {Math.round(totalDebits - totalCredits).toLocaleString('fr-FR')} CDF
         </span>
       </div>
 
@@ -192,7 +192,7 @@ export const GeneralAccountingDashboard: React.FC = () => {
         {/* KPI 1 : Résultat Provisoire */}
         <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase text-slate-400">Résultat Net (FC)</span>
+            <span className="text-xs font-bold uppercase text-slate-400">Résultat Net (CDF)</span>
             <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <TrendingUp className="w-5 h-5" />
             </div>
@@ -284,7 +284,7 @@ export const GeneralAccountingDashboard: React.FC = () => {
                 <BookOpen className="w-4 h-4" />
               </div>
               <h3 className="font-extrabold text-sm text-slate-900">
-                Modules de la Comptabilité Générale (Tenue en Franc Congolais - FC)
+                Modules de la Comptabilité Générale (Tenue en Franc Congolais - CDF)
               </h3>
             </div>
             <span className="text-xs text-slate-400 font-semibold">{entries.length} écritures validées</span>
@@ -300,7 +300,7 @@ export const GeneralAccountingDashboard: React.FC = () => {
                   Plan Comptable (SYSCOHADA RDC)
                 </span>
                 <span className="text-[11px] text-slate-400">
-                  {accounts.length} comptes valorisés en FC (Classes 1 à 8)
+                  {accounts.length} comptes valorisés en CDF (Classes 1 à 8)
                 </span>
               </div>
               <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
@@ -312,7 +312,7 @@ export const GeneralAccountingDashboard: React.FC = () => {
             >
               <div>
                 <span className="font-extrabold text-slate-900 group-hover:text-blue-600 block">
-                  Journaux Auxiliaires (en FC)
+                  Journaux Auxiliaires (en CDF)
                 </span>
                 <span className="text-[11px] text-slate-400">
                   Ventes (VT), Achats (AC), Banque (BQ), Caisse (CA), OD
@@ -327,10 +327,10 @@ export const GeneralAccountingDashboard: React.FC = () => {
             >
               <div>
                 <span className="font-extrabold text-slate-900 group-hover:text-blue-600 block">
-                  Grand Livre des Comptes (FC)
+                  Grand Livre des Comptes (CDF)
                 </span>
                 <span className="text-[11px] text-slate-400">
-                  Consultation des mouvements et soldes progressifs en FC
+                  Consultation des mouvements et soldes progressifs en CDF
                 </span>
               </div>
               <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
@@ -342,10 +342,10 @@ export const GeneralAccountingDashboard: React.FC = () => {
             >
               <div>
                 <span className="font-extrabold text-slate-900 group-hover:text-blue-600 block">
-                  Bilan & Compte de Résultat (FC)
+                  Bilan & Compte de Résultat (CDF)
                 </span>
                 <span className="text-[11px] text-slate-400">
-                  Liasse fiscale DGI RDC et états de synthèse en FC
+                  Liasse fiscale DGI RDC et états de synthèse en CDF
                 </span>
               </div>
               <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
@@ -377,7 +377,7 @@ export const GeneralAccountingDashboard: React.FC = () => {
               <div className="flex items-center justify-between p-3 rounded-xl bg-blue-50/50 border border-blue-200/60">
                 <div>
                   <span className="font-bold text-blue-900 block">{activePeriod?.name || 'Octobre 2026'}</span>
-                  <span className="text-[11px] text-blue-600">Période courante de saisie en FC</span>
+                  <span className="text-[11px] text-blue-600">Période courante de saisie en CDF</span>
                 </div>
                 <span className="px-2 py-0.5 rounded-md bg-blue-600 text-white font-bold text-[10px]">
                   ACTIVE
@@ -406,10 +406,10 @@ export const GeneralAccountingDashboard: React.FC = () => {
             </div>
             <div>
               <h3 className="font-extrabold text-sm text-slate-900">
-                Dernières Écritures Comptabilisées en Franc Congolais (FC / CDF)
+                Dernières Écritures Comptabilisées en Franc Congolais (CDF)
               </h3>
               <p className="text-[11px] text-slate-400">
-                Conformité OHADA RDC : Montants enregistrés en monnaie nationale (FC) avec mention de la pièce d'origine
+                Conformité OHADA RDC : Montants enregistrés en monnaie nationale (CDF) avec mention de la pièce d'origine
               </p>
             </div>
           </div>
@@ -427,8 +427,8 @@ export const GeneralAccountingDashboard: React.FC = () => {
                 <th className="py-2.5 px-3">Journal</th>
                 <th className="py-2.5 px-3">Libellé de l'opération</th>
                 <th className="py-2.5 px-3">Pièce Réf.</th>
-                <th className="py-2.5 px-3 text-right">Débit (FC / CDF)</th>
-                <th className="py-2.5 px-3 text-right">Crédit (FC / CDF)</th>
+                <th className="py-2.5 px-3 text-right">Débit (CDF)</th>
+                <th className="py-2.5 px-3 text-right">Crédit (CDF)</th>
                 <th className="py-2.5 px-3">Statut</th>
               </tr>
             </thead>
